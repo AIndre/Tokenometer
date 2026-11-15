@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="@@LANG@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tokenometer @@VERSION@@">
+<title>Tokenometer</title>
+<style>
+/*@@CSS@@*/
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="brand"><span class="logo" aria-hidden="true">◔</span> <strong>Tokenometer</strong></div>
+  <div class="period" id="period-text"></div>
+  <div class="spacer"></div>
+  <div class="stand" id="stand-text"></div>
+  <div class="tools">
+    <label class="lang" id="lang-box"><span class="flag" id="lang-flag" aria-hidden="true"></span><select id="lang-select"></select></label>
+    <label class="switch"><input type="checkbox" id="anon-toggle"><span id="anon-label"></span></label>
+    <span class="exports" id="export-links" hidden></span>
+    <a id="settings-link" class="btn" hidden></a>
+    <button type="button" id="theme-btn" class="btn"></button>
+    <button type="button" id="share-btn" class="btn"></button>
+    <button type="button" id="print-btn" class="btn"></button>
+    <button type="button" id="json-btn" class="btn"></button>
+  </div>
+</header>
+<div class="layout" id="layout">
+  <aside class="side" id="side">
+    <details class="filterbox" id="filterbox" open>
+      <summary id="filter-title"></summary>
+      <form id="filters" autocomplete="off" onsubmit="return false">
+        <fieldset>
+          <legend id="lg-period"></legend>
+          <div class="quick" id="quick"></div>
+          <div class="dates">
+            <label><span id="lb-since"></span><input type="date" id="f-since"></label>
+            <label><span id="lb-until"></span><input type="date" id="f-until"></label>
+          </div>
+        </fieldset>
+        <label><span id="lb-category"></span><select id="f-category"></select></label>
+        <label><span id="lb-project"></span><select id="f-project"></select></label>
+        <label><span id="lb-session"></span><select id="f-session"></select></label>
+        <label><span id="lb-model"></span><select id="f-model"></select></label>
+        <label><span id="lb-effort"></span><select id="f-effort"></select></label>
+        <button type="button" class="btn wide" id="reset-btn"></button>
+      </form>
+    </details>
+    <section class="sidebox" id="side-summary"></section>
+  </aside>
+  <div class="divider" id="divider" role="separator" aria-orientation="vertical" tabindex="0"></div>
+  <main class="main" id="main">
+    <div class="error" id="error" hidden></div>
+    <div id="blocks" class="blocks"></div>
+  </main>
+</div>
+<footer class="foot" id="foot"></footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<dialog class="share-dlg" id="share-dlg" aria-labelledby="share-h">
+  <div class="share-head"><h2 id="share-h"></h2><button type="button" class="btn" id="sh-close"></button></div>
+  <form class="share-opts" id="share-form" autocomplete="off" onsubmit="return false">
+    <label><span id="sh-kind-l"></span><select id="sh-kind"></select></label>
+    <label id="sh-month-box"><span id="sh-month-l"></span><select id="sh-month"></select></label>
+    <label><span id="sh-theme-l"></span><select id="sh-theme"></select></label>
+    <label id="sh-name-box"><span id="sh-name-l"></span><input type="text" id="sh-name" maxlength="40" spellcheck="false"></label>
+    <label class="switch"><input type="checkbox" id="sh-anon"><span id="sh-anon-l"></span></label>
+  </form>
+  <div class="share-canvas"><canvas id="sh-canvas"></canvas></div>
+  <p class="note" id="sh-note"></p>
+  <div class="share-actions"><button type="button" class="btn on" id="sh-save"></button><button type="button" class="btn" id="sh-copy"></button><span class="note" id="sh-status" role="status"></span></div>
+</dialog>
+<pre id="sharepng" hidden></pre>
+<pre id="selftest" hidden></pre>
+<script type="application/json" id="tokenometer-data">@@DATA@@</script>
+<script type="application/json" id="tokenometer-i18n">@@I18N@@</script>
+<script>
+/*@@JS@@*/
+</script>
+</body>
+</html>

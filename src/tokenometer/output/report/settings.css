@@ -1,0 +1,50 @@
+/* Settings page (tokenometer start). Builds on report.css: same colors, header, buttons and divider. */
+.settings-layout { --settings-w: 480px; grid-template-columns: var(--settings-w) 10px minmax(0, 1fr); min-height: 0; }
+.settings-side { position: static; max-height: none; overflow: visible; container-type: inline-size; }
+/* a wide left column shows the groups side by side */
+@container (min-width: 760px) {
+  #general { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
+}
+.settings-side h2, .main h2 { font-size: 16px; margin: 0 0 10px; }
+.group {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  margin: 0 0 14px; display: grid; gap: 12px;
+}
+.group legend { font-size: 14px; font-weight: 600; color: var(--ink); padding: 0 4px; float: inline-start; width: 100%; margin: 0; }
+.group .group-hint { color: var(--muted); font-size: 12px; margin: -6px 0 0; }
+.field { display: grid; gap: 3px; min-width: 0; }
+.field > label { font-weight: 600; font-size: 13px; }
+.field input, .field select, .search input, .projects-table input[type="text"] {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px;
+  min-height: 32px; width: 100%; max-width: 100%; color: var(--ink);
+}
+.lang-pick { display: flex; align-items: center; gap: 8px; }
+.lang-pick select { flex: 1; min-width: 0; }
+.flag svg { width: 22px; height: 14px; display: block; border: 1px solid var(--border); }
+.field input:focus, .field select:focus, .search input:focus, .projects-table input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.field .hint { color: var(--muted); font-size: 12px; }
+.field.changed > label::after { content: " •"; color: var(--accent); }
+.field.bad input, .field.bad select { border-color: var(--critical); border-width: 2px; }
+.field-error { color: var(--critical-ink); font-size: 12px; font-weight: 600; min-height: 0; }
+.field-error:empty { display: none; }
+.search { display: grid; gap: 3px; font-size: 12px; color: var(--ink-2); margin: 10px 0; max-width: 420px; }
+.projects-table td { vertical-align: middle; }
+.projects-table td.name { min-width: 180px; }
+.projects-table td.name small { display: block; color: var(--muted); white-space: normal; word-break: break-all; }
+.projects-table td.label { min-width: 160px; width: 30%; }
+.projects-table tr.changed td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.projects-table tr.is-hidden td.name { color: var(--muted); }
+.projects-table .chk { text-align: center; }
+.projects-table input[type="checkbox"] { width: 18px; height: 18px; }
+.savebar {
+  position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 10px 16px; background: var(--surface); border-top: 1px solid var(--border);
+}
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.save-status { font-size: 13px; }
+.save-status.ok { color: var(--good-ink); }
+.save-status.bad { color: var(--critical-ink); font-weight: 600; }
+@media (max-width: 899px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tokenometer"
+version = "0.0.1"
+description = "Local, private usage analytics for Claude Code, Cowork and Chat: tokens, estimated cost, active time, model and effort."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "André Hansmann" }]
+keywords = ["claude", "claude-code", "tokens", "usage", "analytics", "cost"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.14",
+    "Intended Audience :: End Users/Desktop",
+    "Topic :: Utilities",
+    "Operating System :: OS Independent",
+    "Environment :: Console",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AIndre/Tokenometer"
+Repository = "https://github.com/AIndre/Tokenometer"
+
+[project.optional-dependencies]
+tray = ["pystray", "Pillow"]
+dev = ["openpyxl"]
+
+[project.scripts]
+tokenometer = "tokenometer.cli:main"
+
+[project.gui-scripts]
+# P7.5: double-click start without a console window (tray with the report; without the extra: the report)
+tokenometer-start = "tokenometer.cli:gui_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tokenometer = ["locales/*.json", "pricing/*.json", "store/*.sql", "store/migrations/*.sql","output/report/*"]

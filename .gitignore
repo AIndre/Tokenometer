@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+
+# Local runtime data of the tool (never commit usage data)
+_daten/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+
+# Generated reports and exports
+ausgabe/
+*.report.html
+
+# Claude Code session chain (local state)
+.claude/uebergabe/
+.claude/next-session.json
+.claude/wartet.json
+.claude/settings.local.json
+.claude/worktrees/
+
+# Human-only folder content stays local
+_AI-ignore/*
+!_AI-ignore/.gitkeep

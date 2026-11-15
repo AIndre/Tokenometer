@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="@@LANG@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokenometer</title>
+<style>
+/*@@CSS@@*/
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="brand"><span class="logo" aria-hidden="true">◔</span> <strong>Tokenometer</strong></div>
+  <div class="period" id="page-title"></div>
+  <div class="spacer"></div>
+  <div class="stand" id="stand-text"></div>
+  <div class="tools">
+    <a id="report-link" class="btn" href="./"></a>
+    <button type="button" id="theme-btn" class="btn"></button>
+  </div>
+</header>
+<form id="settings" autocomplete="off" novalidate>
+  <div class="layout settings-layout" id="layout">
+    <section class="side settings-side" id="side" aria-labelledby="general-title">
+      <h2 id="general-title"></h2>
+      <div id="general"></div>
+    </section>
+    <div class="divider" id="divider" role="separator" aria-orientation="vertical" tabindex="0"></div>
+    <section class="main" id="main" aria-labelledby="projects-title">
+      <h2 id="projects-title"></h2>
+      <p class="note" id="projects-hint"></p>
+      <label class="search"><span id="search-label"></span><input type="search" id="project-search"></label>
+      <div class="field-error" id="err-projects" role="alert"></div>
+      <div class="tablebox"><table class="projects-table" id="projects-table"></table></div>
+    </section>
+  </div>
+  <div class="savebar" id="savebar">
+    <button type="submit" class="btn primary" id="save-btn"></button>
+    <button type="button" class="btn" id="undo-btn"></button>
+    <span class="save-status" id="save-status" role="status" aria-live="polite"></span>
+  </div>
+</form>
+<footer class="foot" id="foot"></footer>
+<pre id="selftest" hidden></pre>
+<script type="application/json" id="tokenometer-data">@@DATA@@</script>
+<script type="application/json" id="tokenometer-i18n">@@I18N@@</script>
+<script>
+/*@@JS@@*/
+</script>
+</body>
+</html>
