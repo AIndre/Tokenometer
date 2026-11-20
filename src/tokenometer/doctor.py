@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from tokenometer import paths
-from tokenometer.analysis.costcheck import cost_state_check, cowork_audit_check
+from tokenometer.analysis.costcheck import compaction_check, cost_state_check, cowork_audit_check
 from tokenometer.config import Config
 from tokenometer.pricing.prices import PriceTable
 from tokenometer.sources import IMPLEMENTED_SOURCES, KNOWN_SOURCES, default_location, make_source
@@ -139,6 +139,13 @@ def run_checks(config: Config, store: Store | None, prices: PriceTable | None, t
             share = cs["matched_within_1pct"] / cs["matched_sessions"] if cs["matched_sessions"] else 0
             status = OK if share >= 0.6 else WARN
             checks.append(_check("cost_state", status, **cs))
+    if store is not None:
+        # Frage 30: the summarizing request of a compaction is not in the Claude Code log. Counted as an
+        # estimate (config estimate_compactions, rows "compaction:<uuid>"), otherwise only reported here.
+        comp = compaction_check(store, prices)
+        if comp["compactions"]:
+            comp.pop("by_session")
+            checks.append(_check("compactions", OK if comp["counted"] else NOT_MEASURABLE, **comp))
     if store is not None and prices is not None:
         audit = cowork_audit_check(store, prices)
         if audit["sessions_with_audit"]:

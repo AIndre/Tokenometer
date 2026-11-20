@@ -121,6 +121,25 @@ class CostState:
 
 
 @dataclass
+class Compaction:
+    """A `system`/`compact_boundary` line (§6.1a, S15): the summarizing request itself is not in the log.
+
+    Numbers only - the line's `content` is never read (R-DS-1). A resumed session repeats the line with
+    its own sessionId and the same uuid, so totals count distinct uuids.
+    """
+
+    session_key: str
+    uuid: str
+    ts: str
+    trigger: str | None = None  # "auto" | "manual"
+    model: str | None = None  # last real answer before it in the same file (else the next one)
+    pre_tokens: int = 0  # context size before the compaction (~ cache read of the hidden request)
+    post_tokens: int = 0
+    duration_ms: int = 0
+    source_path: str | None = None
+
+
+@dataclass
 class ReadStats:
     """Counters a source reports after reading; shown by `ingest` and `doctor`."""
 

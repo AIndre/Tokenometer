@@ -450,7 +450,7 @@
   "export.note.hours_value": "দশমিক ঘণ্টায় (1.5 = ১ ঘণ্টা ৩০ মিনিট)",
   "export.note.no_price": "মূল্য ছাড়া",
   "export.note.estimated": "আনুমানিক মান",
-  "export.col.estimated_tokens": "তার মধ্যে আনুমানিক (টোকেন, চ্যাট)",
+  "export.col.estimated_tokens": "তার মধ্যে আনুমানিক (টোকেন)",
   "export.note.hidden": "লুকানো",
   "export.anonymous_value": "(বেনামী)",
   "export.yes": "হ্যাঁ",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "বেনামী নয়: ছবিতে আপনার প্রজেক্টের নাম ও ছদ্মনাম দেখা যায়। ছবি শুধু আপনার ব্রাউজারে তৈরি হয়; কিছুই আপলোড হয় না।",
   "report.share.made_with": "{name} দিয়ে তৈরি",
   "report.share.note": "খরচ আনুমানিক (API মূল্য, বিল নয়)",
-  "report.share.estimated": "≈ {share} টোকেন আনুমানিক (চ্যাট)",
+  "report.share.estimated": "≈ {share} টোকেন আনুমানিক",
   "report.share.title": "আমার Claude ব্যবহার",
   "report.share.tokens": "টোকেন (ইনপুট, আউটপুট, ক্যাশ)",
   "report.share.cost": "API মূল্য (আনুমানিক)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "{path}-এ পুনরুদ্ধার ব্যর্থ হয়েছে ({error})। Tokenometer কি এখনও চলছে (সার্ভার, ট্রে)? বন্ধ করে আবার চেষ্টা করুন।",
   "config.ignored": "নোট: {path}-এর অবৈধ সেটিংস উপেক্ষা করা হচ্ছে, ডিফল্ট মান প্রযোজ্য: {keys}। `tokenometer config get` দিয়ে দেখুন, `tokenometer config set` দিয়ে ঠিক করুন।",
   "cli.error.file": "ফাইলটি লেখা বা পড়া যায়নি ({error}): {path}। এটি কি একটি ফোল্ডার, অনুমতি নেই, নাকি ফাইলটি এখন খোলা?",
-  "tray.export_failed": "Excel এক্সপোর্ট ব্যর্থ: {path}। একই নামের কোনো ফাইল কি এখনও Excel-এ খোলা?"
+  "tray.export_failed": "Excel এক্সপোর্ট ব্যর্থ: {path}। একই নামের কোনো ফাইল কি এখনও Excel-এ খোলা?",
+  "cli.export.no_stdout": "PDF এবং PNG ফাইল স্ক্রিনে ছাপা যায় না; অনুগ্রহ করে ফাইলের নামসহ --out দিন।",
+  "doctor.cowork_hidden": "এর মধ্যে লুকানো অনুরোধ (সংকোচন, আউটপুট সীমা) {hidden} (modelUsage থেকে {records}টি এন্ট্রি)।",
+  "doctor.compactions": "Claude Code-এ সংকোচন: {sessions}টি সেশনে {n}টি (আগের প্রসঙ্গ {pre} টোকেন)। এদের অনুরোধ লগে নেই এবং গণনা করা হয় না; মোটামুটি অনুমান {usd}।",
+  "compaction.estimated_note": "≈ = আনুমানিক: Claude Code-এর {records}টি সংকোচনে {tokens} টোকেন। এদের অনুরোধ লগে নেই; ধরা হয়েছে ক্যাশ পড়া = আগের কথোপকথনের আকার এবং {output} আউটপুট টোকেন (প্রায় ±30 %)। সেটিং estimate_compactions = false দিয়ে বন্ধ করুন।",
+  "report.foot.compaction_estimated": "≈ = আনুমানিক: {tokens} টোকেন ({share}) হলো Claude Code-এর {records}টি সংকোচন, যাদের অনুরোধ লগে নেই (ক্যাশ পড়া = আগের কথোপকথনের আকার, {output} আউটপুট টোকেন ধরা হয়েছে, প্রায় ±30 %)।",
+  "doctor.compactions.counted": "Claude Code সংকোচন: {sessions}টি সেশনে {n}টি (আগের কথোপকথন {pre} টোকেন)। এদের অনুরোধ লগে নেই; আনুমানিক হিসেবে গোনা হয়েছে ({usd}, ≈ চিহ্নিত)।"
 }

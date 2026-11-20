@@ -450,7 +450,7 @@
   "export.note.hours_value": "в десятичных часах (1.5 = 1 ч 30 мин)",
   "export.note.no_price": "Без цены",
   "export.note.estimated": "Оценочные значения",
-  "export.col.estimated_tokens": "из них оценено (токены, чат)",
+  "export.col.estimated_tokens": "из них оценено (токены)",
   "export.note.hidden": "Скрыто",
   "export.anonymous_value": "(анонимно)",
   "export.yes": "да",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "Не анонимно: на картинке видны названия ваших проектов и псевдоним. Картинка создаётся только в вашем браузере; ничего не загружается.",
   "report.share.made_with": "создано в {name}",
   "report.share.note": "Стоимость оценочная (стоимость по API, не счёт)",
-  "report.share.estimated": "≈ {share} токенов оценено (чат)",
+  "report.share.estimated": "≈ {share} токенов оценено",
   "report.share.title": "Моё использование Claude",
   "report.share.tokens": "токены (ввод, вывод, кэш)",
   "report.share.cost": "стоимость по API (оценка)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "Не удалось восстановить в {path} ({error}). Tokenometer ещё работает (сервер, трей)? Закройте его и попробуйте снова.",
   "config.ignored": "Примечание: недопустимые настройки в {path} игнорируются, действует значение по умолчанию: {keys}. Посмотреть: `tokenometer config get`, исправить: `tokenometer config set`.",
   "cli.error.file": "Не удалось записать или прочитать файл ({error}): {path}. Это папка, нет прав или файл сейчас открыт?",
-  "tray.export_failed": "Экспорт в Excel не удался: {path}. Файл с таким же именем ещё открыт в Excel?"
+  "tray.export_failed": "Экспорт в Excel не удался: {path}. Файл с таким же именем ещё открыт в Excel?",
+  "cli.export.no_stdout": "Файлы PDF и PNG нельзя вывести на экран; укажите --out с именем файла.",
+  "doctor.cowork_hidden": "В том числе скрытые запросы (сжатие, лимит вывода) {hidden} ({records} записей из modelUsage).",
+  "doctor.compactions": "Сжатия в Claude Code: {n} в {sessions} сессиях ({pre} токенов контекста до них). Их запросов нет в журнале, они не учитываются; грубая оценка {usd}.",
+  "compaction.estimated_note": "≈ = оценка: {tokens} токенов в {records} сжатиях Claude Code. Их запроса нет в журнале; принято: чтение кэша = размер разговора до сжатия и {output} токенов вывода (около ±30 %). Отключается настройкой estimate_compactions = false.",
+  "report.foot.compaction_estimated": "≈ = оценка: {tokens} токенов ({share}) — это {records} сжатий Claude Code, запроса которых нет в журнале (чтение кэша = размер разговора до сжатия, принято {output} токенов вывода, около ±30 %).",
+  "doctor.compactions.counted": "Сжатия Claude Code: {n} в {sessions} сеансах ({pre} токенов разговора до них). Их запросов нет в журнале; они учтены как оценка ({usd}, помечены ≈)."
 }

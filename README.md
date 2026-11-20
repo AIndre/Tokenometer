@@ -60,7 +60,7 @@ This creates a Windows scheduled task that checks hourly and backs up every 24 h
 
 ## Costs are estimates
 
-All costs are **estimated** API-equivalent values computed from token counts and a price table. They are not an invoice and do not reflect your subscription. If a source is missing, the tool says "not measurable" instead of guessing. Chat token counts are estimated from character counts (default 1.8 characters per token, configurable; calibrate with `scripts/calibrate_chat_factor.py`) and are marked with "≈".
+All costs are **estimated** API-equivalent values computed from token counts and a price table. They are not an invoice and do not reflect your subscription. If a source is missing, the tool says "not measurable" instead of guessing. Chat token counts are estimated from character counts (default 1.8 characters per token, configurable; calibrate with `scripts/calibrate_chat_factor.py`) and are marked with "≈". Claude Code compactions, whose request is not in the log, are also counted as an estimate with "≈" (setting `estimate_compactions`).
 
 ## Machine-translated languages
 

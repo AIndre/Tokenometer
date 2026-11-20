@@ -450,7 +450,7 @@
   "export.note.hours_value": "em horas decimais (1.5 = 1 h 30 min)",
   "export.note.no_price": "Sem preço",
   "export.note.estimated": "Valores estimados",
-  "export.col.estimated_tokens": "dos quais estimados (tokens, chat)",
+  "export.col.estimated_tokens": "dos quais estimados (tokens)",
   "export.note.hidden": "Ocultos",
   "export.anonymous_value": "(anônimo)",
   "export.yes": "sim",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "Não anônimo: a imagem mostra os nomes dos seus projetos e o pseudônimo. A imagem é criada apenas no seu navegador; nada é enviado.",
   "report.share.made_with": "criado com {name}",
   "report.share.note": "Custos estimados (valor da API, não uma fatura)",
-  "report.share.estimated": "≈ {share} dos tokens estimados (chat)",
+  "report.share.estimated": "≈ {share} dos tokens estimados",
   "report.share.title": "Meu uso do Claude",
   "report.share.tokens": "tokens (entrada, saída, cache)",
   "report.share.cost": "valor da API (estimado)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "A restauração em {path} falhou ({error}). O Tokenometer ainda está em execução (servidor, bandeja)? Feche-o e tente novamente.",
   "config.ignored": "Nota: as configurações inválidas em {path} são ignoradas e vale o valor padrão: {keys}. Veja com `tokenometer config get` e corrija com `tokenometer config set`.",
   "cli.error.file": "Não foi possível gravar ou ler o arquivo ({error}): {path}. É uma pasta, falta permissão ou o arquivo está aberto?",
-  "tray.export_failed": "A exportação para Excel falhou: {path}. Um arquivo com o mesmo nome ainda está aberto no Excel?"
+  "tray.export_failed": "A exportação para Excel falhou: {path}. Um arquivo com o mesmo nome ainda está aberto no Excel?",
+  "cli.export.no_stdout": "Arquivos PDF e PNG não podem ser mostrados na tela; informe --out com um nome de arquivo.",
+  "doctor.cowork_hidden": "Dos quais pedidos ocultos (compactação, limite de saída) {hidden} ({records} entradas de modelUsage).",
+  "doctor.compactions": "Compactações no Claude Code: {n} em {sessions} sessões ({pre} tokens de contexto anterior). Os pedidos não estão no registo e não são contados; estimativa aproximada {usd}.",
+  "compaction.estimated_note": "≈ = estimado: {tokens} tokens em {records} compactações do Claude Code. A solicitação delas não está no registro; supõe-se leitura de cache = tamanho da conversa anterior e {output} tokens de saída (cerca de ±30 %). Desative com a configuração estimate_compactions = false.",
+  "report.foot.compaction_estimated": "≈ = estimado: {tokens} tokens ({share}) são {records} compactações do Claude Code cuja solicitação não está no registro (leitura de cache = conversa anterior, {output} tokens de saída supostos, cerca de ±30 %).",
+  "doctor.compactions.counted": "Compactações do Claude Code: {n} em {sessions} sessões ({pre} tokens de conversa anterior). As solicitações não estão no registro; são contadas como estimativa ({usd}, marcadas com ≈)."
 }

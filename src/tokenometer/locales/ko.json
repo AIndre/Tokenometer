@@ -450,7 +450,7 @@
   "export.note.hours_value": "십진수 시간 (1.5 = 1시간 30분)",
   "export.note.no_price": "가격 없음",
   "export.note.estimated": "추정값",
-  "export.col.estimated_tokens": "이 중 추정 (토큰, 채팅)",
+  "export.col.estimated_tokens": "이 중 추정 (토큰)",
   "export.note.hidden": "숨김",
   "export.anonymous_value": "(익명)",
   "export.yes": "예",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "익명 아님: 이미지에 프로젝트 이름과 가명이 표시됩니다. 이미지는 브라우저 안에서만 만들어지며 아무것도 업로드되지 않습니다.",
   "report.share.made_with": "{name}(으)로 제작",
   "report.share.note": "비용은 추정 (API 환산액이며 청구서가 아님)",
-  "report.share.estimated": "토큰의 ≈ {share}는 추정 (채팅)",
+  "report.share.estimated": "토큰의 ≈ {share}는 추정",
   "report.share.title": "나의 Claude 사용량",
   "report.share.tokens": "토큰 (입력, 출력, 캐시)",
   "report.share.cost": "API 환산액 (추정)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "{path}(으)로 복원하지 못했습니다({error}). Tokenometer(서버, 트레이)가 아직 실행 중인가요? 종료한 뒤 다시 시도하세요.",
   "config.ignored": "참고: {path}의 잘못된 설정은 무시되고 기본값이 적용됩니다: {keys}. `tokenometer config get`으로 확인하고 `tokenometer config set`으로 고치세요.",
   "cli.error.file": "파일을 쓰거나 읽을 수 없습니다({error}): {path}. 폴더이거나 권한이 없거나 파일이 열려 있지 않나요?",
-  "tray.export_failed": "Excel 내보내기 실패: {path}. 같은 이름의 파일이 아직 Excel에서 열려 있나요?"
+  "tray.export_failed": "Excel 내보내기 실패: {path}. 같은 이름의 파일이 아직 Excel에서 열려 있나요?",
+  "cli.export.no_stdout": "PDF와 PNG 파일은 화면에 출력할 수 없습니다. --out으로 파일 이름을 지정해 주세요.",
+  "doctor.cowork_hidden": "그중 숨겨진 요청(압축, 출력 한도) {hidden}(modelUsage에서 {records}개 항목).",
+  "doctor.compactions": "Claude Code 압축: {sessions}개 세션에서 {n}회(직전 컨텍스트 {pre} 토큰). 해당 요청은 로그에 없어 집계되지 않습니다. 대략적 추정 {usd}.",
+  "compaction.estimated_note": "≈ = 추정: Claude Code 압축 {records}회에 {tokens} 토큰. 해당 요청은 로그에 없으며, 캐시 읽기 = 압축 전 대화 크기, 출력 {output} 토큰으로 가정합니다(약 ±30 %). 설정 estimate_compactions = false로 끌 수 있습니다.",
+  "report.foot.compaction_estimated": "≈ = 추정: {tokens} 토큰({share})은 로그에 요청이 없는 Claude Code 압축 {records}회입니다(캐시 읽기 = 압축 전 대화 크기, 출력 {output} 토큰 가정, 약 ±30 %).",
+  "doctor.compactions.counted": "Claude Code 압축: {sessions}개 세션에서 {n}회(압축 전 대화 {pre} 토큰). 요청이 로그에 없어 추정치로 포함했습니다({usd}, ≈ 표시)."
 }

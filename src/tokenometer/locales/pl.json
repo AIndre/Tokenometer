@@ -450,7 +450,7 @@
   "export.note.hours_value": "w godzinach dziesiętnych (1.5 = 1 h 30 min)",
   "export.note.no_price": "Bez ceny",
   "export.note.estimated": "Wartości szacowane",
-  "export.col.estimated_tokens": "w tym szacowane (tokeny, czat)",
+  "export.col.estimated_tokens": "w tym szacowane (tokeny)",
   "export.note.hidden": "Ukryte",
   "export.anonymous_value": "(anonimowo)",
   "export.yes": "tak",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "Nieanonimowo: obraz pokazuje nazwy Twoich projektów i pseudonim. Obraz powstaje tylko w Twojej przeglądarce; nic nie jest wysyłane.",
   "report.share.made_with": "utworzono w {name}",
   "report.share.note": "Koszty szacowane (wartość API, nie rachunek)",
-  "report.share.estimated": "≈ {share} tokenów szacowanych (czat)",
+  "report.share.estimated": "≈ {share} tokenów szacowanych",
   "report.share.title": "Moje użycie Claude",
   "report.share.tokens": "tokeny (wejście, wyjście, cache)",
   "report.share.cost": "wartość API (szacowana)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "Przywracanie do {path} nie powiodło się ({error}). Czy Tokenometer nadal działa (serwer, zasobnik)? Zamknij go i spróbuj ponownie.",
   "config.ignored": "Uwaga: nieprawidłowe ustawienia w {path} są ignorowane, obowiązuje wartość domyślna: {keys}. Sprawdź je poleceniem `tokenometer config get`, popraw poleceniem `tokenometer config set`.",
   "cli.error.file": "Nie udało się zapisać ani odczytać pliku ({error}): {path}. Czy to folder, brakuje uprawnień, czy plik jest właśnie otwarty?",
-  "tray.export_failed": "Eksport do Excela nie powiódł się: {path}. Czy plik o tej samej nazwie jest nadal otwarty w Excelu?"
+  "tray.export_failed": "Eksport do Excela nie powiódł się: {path}. Czy plik o tej samej nazwie jest nadal otwarty w Excelu?",
+  "cli.export.no_stdout": "Plików PDF i PNG nie można wypisać na ekran; podaj --out z nazwą pliku.",
+  "doctor.cowork_hidden": "W tym ukryte żądania (kompaktowanie, limit wyjścia) {hidden} ({records} wpisów z modelUsage).",
+  "doctor.compactions": "Kompaktowania w Claude Code: {n} w {sessions} sesjach ({pre} tokenów kontekstu przed nimi). Ich żądań nie ma w dzienniku i nie są liczone; zgrubny szacunek {usd}.",
+  "compaction.estimated_note": "≈ = szacunek: {tokens} tokenów w {records} kompresjach Claude Code. Ich żądania nie ma w dzienniku; przyjęto odczyt z pamięci podręcznej = rozmiar wcześniejszej rozmowy i {output} tokenów wyjścia (ok. ±30 %). Wyłączenie ustawieniem estimate_compactions = false.",
+  "report.foot.compaction_estimated": "≈ = szacunek: {tokens} tokenów ({share}) to {records} kompresji Claude Code, których żądania nie ma w dzienniku (odczyt z pamięci podręcznej = wcześniejsza rozmowa, przyjęto {output} tokenów wyjścia, ok. ±30 %).",
+  "doctor.compactions.counted": "Kompresje Claude Code: {n} w {sessions} sesjach ({pre} tokenów wcześniejszej rozmowy). Ich żądań nie ma w dzienniku; liczone są szacunkowo ({usd}, oznaczone ≈)."
 }

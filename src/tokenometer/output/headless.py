@@ -17,8 +17,10 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -77,13 +79,77 @@ def _run(browser: Path, url: str, extra: list[str], workdir: Path, width: int, h
          timeout: int) -> subprocess.CompletedProcess:
     profile = Path(tempfile.mkdtemp(prefix="profile-", dir=workdir))
     try:
+        # no component updates / background downloads: measured 20.11.2026, every fresh profile fetched
+        # updates over BITS and unpacked them into %TEMP% (msedgeedge_BITS_*, *_Unpacker_*) during the run
         args = [str(browser), "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
                 "--disable-extensions", "--disable-sync", "--hide-scrollbars", "--mute-audio",
+                "--disable-component-update", "--disable-background-networking", "--disable-default-apps",
                 f"--user-data-dir={profile}", f"--window-size={width},{height}", *extra, url]
+        # the browser's own temp files (e.g. empty Importer_* folders, one per run) go into the profile and
+        # vanish with it, instead of piling up in the system temp (which is on C: on Windows)
+        scratch = profile / "temp"
+        scratch.mkdir()
+        env = {**os.environ, "TEMP": str(scratch), "TMP": str(scratch), "TMPDIR": str(scratch)}
         return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                              timeout=timeout)
+                              timeout=timeout, env=env)
     finally:
+        remove_profile(profile, browser.name)
+
+
+def stray_pids(profile: Path, program: str | None = None) -> list[int]:
+    """Processes still using this run's profile folder. Measured 20.11.2026: an Edge started for a PDF export
+    (17.11.) lived on for days as a visible InPrivate window with exactly this profile and explorer.exe as
+    parent - outside our process tree, so neither killing the launcher nor a job object reaches it.
+
+    Windows: processes holding a file in the folder open (Restart Manager), limited to the program name
+    `program` (e.g. 'msedge.exe') so a virus scanner or indexer that just reads a file is never touched.
+    POSIX: processes whose command line names the folder (a fresh mkdtemp name, so started for this run)."""
+    try:
+        if os.name == "nt":
+            from tokenometer.output import lockers
+            found = lockers.locking_pids(lockers.remaining_files(str(profile)))
+            if program is not None:
+                found = [pid for pid in found if (lockers.image_name(pid) or "").lower() == program.lower()]
+        else:
+            needle = str(profile)
+            res = subprocess.run(["ps", "-axww", "-o", "pid=,command="], capture_output=True, text=True, timeout=30)
+            found = []
+            for line in res.stdout.splitlines():
+                pid, _, cmd = line.strip().partition(" ")
+                if pid.isdigit() and needle in cmd:
+                    found.append(int(pid))
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError, ValueError):
+        return []  # best effort: no process list, nothing to stop
+    return [pid for pid in found if pid != os.getpid()]
+
+
+def _stop(pid: int) -> None:
+    try:
+        os.kill(pid, signal.SIGTERM)  # Windows: TerminateProcess
+    except OSError:
+        pass  # already gone, or not ours to stop
+
+
+def remove_profile(profile: Path, program: str | None = None, settle: float = 1.0) -> bool:
+    """Delete a run's profile folder; True when it is gone. A browser that is still running keeps the
+    folder locked (Windows: Chromium holds `lockfile` open) - first give it `settle` seconds to finish, then
+    stop the processes that still use this profile and try again. On POSIX the folder can vanish under a
+    running browser, so look anyway (`ps` is cheap)."""
+    shutil.rmtree(profile, ignore_errors=True)
+    deadline = time.monotonic() + settle
+    while profile.exists() and time.monotonic() < deadline:
+        time.sleep(0.1)
         shutil.rmtree(profile, ignore_errors=True)
+    if profile.exists() or os.name != "nt":
+        pids = stray_pids(profile, program)
+        for pid in pids:
+            _stop(pid)
+        deadline = time.monotonic() + (5.0 if pids else 0.0)
+        shutil.rmtree(profile, ignore_errors=True)
+        while profile.exists() and time.monotonic() < deadline:
+            time.sleep(0.2)
+            shutil.rmtree(profile, ignore_errors=True)
+    return not profile.exists()
 
 
 def _cleanup(url: str, workdir: Path) -> None:

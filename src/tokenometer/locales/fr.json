@@ -450,7 +450,7 @@
   "export.note.hours_value": "en heures décimales (1.5 = 1 h 30 min)",
   "export.note.no_price": "Sans prix",
   "export.note.estimated": "Valeurs estimées",
-  "export.col.estimated_tokens": "dont estimés (tokens, chat)",
+  "export.col.estimated_tokens": "dont estimés (tokens)",
   "export.note.hidden": "Masqués",
   "export.anonymous_value": "(anonyme)",
   "export.yes": "oui",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "Non anonyme : l'image montre les noms de vos projets et le pseudonyme. L'image est créée uniquement dans votre navigateur ; rien n'est envoyé.",
   "report.share.made_with": "créé avec {name}",
   "report.share.note": "Coûts estimés (valeur API, pas une facture)",
-  "report.share.estimated": "≈ {share} des tokens estimés (chat)",
+  "report.share.estimated": "≈ {share} des tokens estimés",
   "report.share.title": "Mon utilisation de Claude",
   "report.share.tokens": "tokens (entrée, sortie, cache)",
   "report.share.cost": "valeur API (estimée)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "La restauration vers {path} a échoué ({error}). Tokenometer tourne-t-il encore (serveur, zone de notification) ? Arrêtez-le et réessayez.",
   "config.ignored": "Remarque : les réglages invalides de {path} sont ignorés, la valeur par défaut s'applique : {keys}. Consultez-les avec `tokenometer config get`, corrigez-les avec `tokenometer config set`.",
   "cli.error.file": "Impossible d'écrire ou de lire le fichier ({error}) : {path}. Est-ce un dossier, manque-t-il des droits ou le fichier est-il ouvert ?",
-  "tray.export_failed": "Échec de l'export Excel : {path}. Un fichier du même nom est-il encore ouvert dans Excel ?"
+  "tray.export_failed": "Échec de l'export Excel : {path}. Un fichier du même nom est-il encore ouvert dans Excel ?",
+  "cli.export.no_stdout": "Les fichiers PDF et PNG ne peuvent pas être affichés à l'écran ; indiquez --out avec un nom de fichier.",
+  "doctor.cowork_hidden": "Dont requêtes masquées (compactage, limite de sortie) {hidden} ({records} entrées issues de modelUsage).",
+  "doctor.compactions": "Compactages dans Claude Code : {n} dans {sessions} sessions ({pre} jetons de contexte avant). Leurs requêtes ne figurent pas dans le journal et ne sont pas comptées ; estimation grossière {usd}.",
+  "compaction.estimated_note": "≈ = estimé : {tokens} tokens dans {records} compactages de Claude Code. Leur requête n’est pas dans le journal ; on suppose lecture du cache = taille de la conversation précédente et {output} tokens de sortie (environ ±30 %). Désactivable avec le réglage estimate_compactions = false.",
+  "report.foot.compaction_estimated": "≈ = estimé : {tokens} tokens ({share}) sont {records} compactages de Claude Code dont la requête n’est pas dans le journal (lecture du cache = conversation précédente, {output} tokens de sortie supposés, environ ±30 %).",
+  "doctor.compactions.counted": "Compactages de Claude Code : {n} dans {sessions} sessions ({pre} tokens de conversation précédente). Leurs requêtes ne sont pas dans le journal ; ils sont comptés en estimation ({usd}, marqués ≈)."
 }

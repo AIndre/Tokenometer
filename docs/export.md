@@ -17,7 +17,8 @@ python -m tokenometer export --format png --no-anonymous --theme light --since 2
 ```
 
 - **Ziel:** ohne `--out` in den Ordner `exports\` im Datenordner, Name `tokenometer_JJJJ-MM-TT_HHMM.<endung>`.
-  `--out -` gibt Textformate (JSON, Markdown, eine CSV-Tabelle) auf dem Bildschirm aus.
+  `--out -` gibt Textformate (JSON, Markdown, eine CSV-Tabelle) auf dem Bildschirm aus; bei XLSX, mehreren
+  CSV-Dateien (ZIP), PDF und PNG bricht der Befehl mit einem Hinweis ab, statt still eine Datei zu schreiben.
 - **Filter:** dieselben wie bei allen Befehlen (`--since --until --category --project --model --effort
   --show-hidden`); sie wirken auf jede Tabelle.
 - **`--anonymous`** (§9): Projekte → „Projekt A, B …" (Reihenfolge nach Kosten), Etiketten → „Etikett A …",

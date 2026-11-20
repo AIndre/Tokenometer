@@ -22,6 +22,7 @@ from typing import Any, Iterable
 from tokenometer import __version__
 from tokenometer.analysis.plan import plan_usage_summary
 from tokenometer.config import DEFAULTS
+from tokenometer.analysis.costcheck import COMPACTION_OUTPUT_TOKENS
 from tokenometer.analysis.query import Analyzer, Filters, week_key
 from tokenometer.analysis.subscription import month_metrics
 from tokenometer.analysis.timing import parse_ts
@@ -33,7 +34,8 @@ CATEGORIES = ("code", "cowork", "chat")
 FACT_KEYS = ("day", "hour", "session", "project", "category", "model", "effort", "effort_source")
 FACT_SUMS = ("records", "input", "output", "cache_write_5m", "cache_write_1h", "cache_read", "thinking",
              "web_search", "cost_usd", "cost_no_cache_usd", "no_price_records",
-             "estimated_records", "estimated_tokens")  # S7: chat export, tokens estimated (§6.8, A6.2)
+             "estimated_records", "estimated_tokens")  # S7: chat export, tokens estimated (§6.8, A6.2); S17 also
+# Claude Code compactions (Frage 30) - the chat part is the category "chat"
 TIME_KEYS = ("day", "hour", "session", "start_ms", "end_ms")
 _TOKEN_SUMS = ("input", "output", "cache_write_5m", "cache_write_1h", "cache_read")
 
@@ -185,6 +187,7 @@ def build_aggregate(analyzer: Analyzer, config: dict[str, Any], now: datetime, *
             "estimated_records": estimated_total,
             "chat_chars_per_token": float(config.get("chat_chars_per_token") or DEFAULTS["chat_chars_per_token"]),
             "chat_idle_minutes": analyzer.timing.chat_minutes,
+            "compaction_output_tokens": COMPACTION_OUTPUT_TOKENS,  # Frage 30: assumed output per compaction
             "first_ts": min((r["ts"] for r in records), default=None),
             "last_ts": max((r["ts"] for r in records), default=None),
         },

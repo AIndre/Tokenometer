@@ -6,7 +6,8 @@ config.usd_rate. The subscription price may be entered in USD or in the display 
 Per month:
   leverage           = API value / subscription price
   usd_per_mtok       = subscription price / (total tokens / 10^6)
-  forecast_*         = value so far / elapsed days x days of month   (current month only, "forecast")
+  forecast_*         = value so far / elapsed days x days of month   (current month only, "forecast";
+                       both in real time, so March and October have 30 23/24 and 31 1/24 days)
   traffic_light      = API value / reference: green < 50 %, yellow 50-100 %, red > 100 %
                        reference = plan_limits.monthly_usd if set, else the subscription price
   labor_value        = presence hours x hourly_rate (hourly_rate in display currency)
@@ -15,7 +16,7 @@ Per month:
 from __future__ import annotations
 
 import calendar
-from datetime import date, datetime, tzinfo
+from datetime import date, datetime, timezone, tzinfo
 from typing import Any
 
 
@@ -70,10 +71,15 @@ def month_metrics(rows: list[dict[str, Any]], config: dict[str, Any], now: datet
         start = _month_start(r["key"])
         days = calendar.monthrange(start.year, start.month)[1]
         current = (local_now.year, local_now.month) == (start.year, start.month)
-        elapsed = None
+        elapsed = month_length = None
         if current:
-            month_begin = datetime(start.year, start.month, 1, tzinfo=tz)
-            elapsed = (local_now - month_begin).total_seconds() / 86400
+            # real time, not wall-clock time: the month of the change to summer time has 23 hours less
+            # (aware datetimes with the same tzinfo subtract as wall clocks, hence the detour via UTC)
+            begin = datetime(start.year, start.month, 1, tzinfo=tz).astimezone(timezone.utc)
+            following = (start.year + 1, 1) if start.month == 12 else (start.year, start.month + 1)
+            end = datetime(*following, 1, tzinfo=tz).astimezone(timezone.utc)
+            elapsed = (now.astimezone(timezone.utc) - begin).total_seconds() / 86400
+            month_length = (end - begin).total_seconds() / 86400
         active = price_usd is not None and (since is None or (start.year, start.month) >= (since.year, since.month))
         api = r["cost_usd"]
         tokens = r["total_tokens"]
@@ -88,8 +94,8 @@ def month_metrics(rows: list[dict[str, Any]], config: dict[str, Any], now: datet
             "labor_value": None,
         }
         if current and elapsed and elapsed > 0:
-            m["forecast_api_usd"] = round(api / elapsed * days, 6)
-            m["forecast_total_tokens"] = int(round(tokens / elapsed * days))
+            m["forecast_api_usd"] = round(api / elapsed * month_length, 6)
+            m["forecast_total_tokens"] = int(round(tokens / elapsed * month_length))
         if active:
             m["leverage"] = round(api / price_usd, 6) if price_usd else None
             m["usd_per_mtok"] = round(price_usd / (tokens / 1e6), 6) if tokens else None

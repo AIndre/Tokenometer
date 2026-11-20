@@ -7,7 +7,7 @@ import os
 import shutil
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from pathlib import Path
 from unittest import mock
 
@@ -189,6 +189,57 @@ class CliSubscriptionTest(unittest.TestCase):
         # asked for by name, a hidden project is still shown
         doc = json.loads(self.run_cli("project", "beta", "--json", "--no-ingest")[1])
         self.assertEqual(doc["data"]["total"]["output"], EXPECTED["output_by_project"]["D:/proj/beta"])
+
+
+class CentralEurope2027(tzinfo):
+    """+1 h, +2 h from 28.03.2027 02:00 (01:00 UTC) to 31.10.2027 03:00 (01:00 UTC). No zoneinfo: Windows
+    has no tz database without the tzdata package."""
+
+    SUMMER = (datetime(2027, 3, 28, 1, 0), datetime(2027, 10, 31, 1, 0))  # UTC, naive
+
+    def utcoffset(self, dt):
+        naive = dt.replace(tzinfo=None)
+        if datetime(2027, 3, 28, 2, 0) <= naive < datetime(2027, 10, 31, 3, 0 if dt.fold else 2):
+            return timedelta(hours=2)
+        return timedelta(hours=1)
+
+    def dst(self, dt):
+        return timedelta(0)
+
+    def fromutc(self, dt):
+        naive = dt.replace(tzinfo=None)
+        summer = self.SUMMER[0] <= naive < self.SUMMER[1]
+        return dt + timedelta(hours=2 if summer else 1)
+
+
+class ForecastDstTest(unittest.TestCase):
+    """S11 gap: elapsed days were wall-clock days, so March and October were off by one hour."""
+
+    TZ = CentralEurope2027()
+    CONFIG = {"subscription": {"monthly_price": 100, "currency": "USD"}, "plan_limits": {}}
+
+    def metrics(self, key, now_utc, api):
+        res = month_metrics([_row(key, api, 1_000_000, 0)], self.CONFIG, now_utc, self.TZ)
+        return res["months"][0]
+
+    def test_march_has_23_hours_less(self):
+        # 31.03.2027 12:00 CEST = 10:00 UTC; month began 28.02. 23:00 UTC, ends 31.03. 22:00 UTC
+        m = self.metrics("2027-03", datetime(2027, 3, 31, 10, 0, tzinfo=timezone.utc), 73.1)
+        self.assertEqual(m["elapsed_days"], round(30 + 11 / 24, 6))  # wall clock said 30.5
+        # 73.1 USD in 30 11/24 days = 2.4 USD a day; the month has 30 23/24 real days -> 74.3 (old: 74.297...)
+        self.assertAlmostEqual(m["forecast_api_usd"], 74.3, places=6)
+        self.assertAlmostEqual(m["forecast_leverage"], 0.743, places=6)
+
+    def test_october_has_one_hour_more(self):
+        # 31.10.2027 12:00 CET = 11:00 UTC; month began 30.09. 22:00 UTC, ends 31.10. 23:00 UTC
+        m = self.metrics("2027-10", datetime(2027, 10, 31, 11, 0, tzinfo=timezone.utc), 61.3)
+        self.assertEqual(m["elapsed_days"], round(30 + 13 / 24, 6))  # wall clock said 30.5
+        # 61.3 / (30 13/24) = 2.007... a day; x 31 1/24 days = 61.3 x 745 / 733
+        self.assertAlmostEqual(m["forecast_api_usd"], round(61.3 * 745 / 733, 6), places=6)
+
+    def test_forecast_equals_the_value_at_the_end_of_the_month(self):
+        m = self.metrics("2027-03", datetime(2027, 3, 31, 21, 59, 59, tzinfo=timezone.utc), 50.0)
+        self.assertAlmostEqual(m["forecast_api_usd"], 50.0, places=3)
 
 
 if __name__ == "__main__":

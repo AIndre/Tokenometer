@@ -41,6 +41,9 @@ DEFAULTS: dict[str, Any] = {
     # Claude Code/Cowork answers, weighted with the chat mix; was a rule of thumb of 3.5 (final, Frage 19: re-measure now and then with --since)
     "chat_chars_per_token": 1.8,
     "chat_idle_threshold_minutes": 15,
+    # Frage 30 (S17): Claude Code compactions are billed but not logged; count them as estimated usage rows
+    # (cache read = context before, 5,000 output). False = only the doctor note (§6.1a).
+    "estimate_compactions": True,
     "project_labels": {},
     "project_effort": {},
     "hidden_projects": [],
@@ -367,6 +370,7 @@ VALIDATORS = {
     "sources": _sources,
     "chat_chars_per_token": lambda k, v: _number(k, v, strict=True),
     "chat_idle_threshold_minutes": lambda k, v: _number(k, v, strict=True),
+    "estimate_compactions": _bool,
     "project_labels": _labels,
     "project_effort": _project_effort,
     "hidden_projects": _string_list,

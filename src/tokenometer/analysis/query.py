@@ -79,8 +79,10 @@ class Row:
     last_ts: str | None = None
     active_seconds: float | None = None
     presence_seconds: float | None = None
-    estimated_records: int = 0  # records with estimated tokens (chat export, §6.8)
+    estimated_records: int = 0  # records with estimated tokens (chat export §6.8, compactions Frage 30)
     estimated_tokens: int = 0  # their part of total_tokens
+    chat_estimated_records: int = 0  # the chat export's part of them (the rest: compactions)
+    chat_estimated_tokens: int = 0
 
     @property
     def total_tokens(self) -> int:
@@ -104,7 +106,17 @@ class Row:
             "presence_seconds": None if self.presence_seconds is None else round(self.presence_seconds, 3),
             "estimated_records": self.estimated_records,
             "estimated_tokens": self.estimated_tokens,
+            "chat_estimated_records": self.chat_estimated_records,
+            "chat_estimated_tokens": self.chat_estimated_tokens,
         }
+
+
+def estimated_parts(row: dict[str, Any]) -> tuple[int, int, int]:
+    """(chat records, compaction records, compaction tokens) of a Row dict's estimated part: everything
+    estimated outside the chat category is a Claude Code compaction (Frage 30)."""
+    chat = row.get("chat_estimated_records", 0)
+    return (chat, row.get("estimated_records", 0) - chat,
+            row.get("estimated_tokens", 0) - row.get("chat_estimated_tokens", 0))
 
 
 def local_date(ts: str, tz: tzinfo) -> date:
@@ -389,8 +401,12 @@ class Analyzer:
             row.tokens[name] += rec[name]
         row.thinking += rec["thinking"]
         if rec.get("estimated"):
+            est = sum(rec[name] for name in TOKEN_FIELDS)
             row.estimated_records += 1
-            row.estimated_tokens += sum(rec[name] for name in TOKEN_FIELDS)
+            row.estimated_tokens += est
+            if rec["category"] == "chat":
+                row.chat_estimated_records += 1
+                row.chat_estimated_tokens += est
         row.sessions.add(rec["session_key"])
         row.models.add(rec["model"])
         ts = rec["ts"]

@@ -22,7 +22,7 @@ class StoreTest(unittest.TestCase):
     def test_schema_version_written(self):
         row = self.store.conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
         self.assertEqual(row[0], str(SCHEMA_VERSION))
-        self.assertEqual(self.store.schema_version(), 4)
+        self.assertEqual(self.store.schema_version(), SCHEMA_VERSION)
 
     def test_migration_from_1_forces_one_reread(self):
         self.store.save_file_state("a.jsonl", "claude_code", 10, 1, 10)
@@ -30,7 +30,7 @@ class StoreTest(unittest.TestCase):
         self.store.migrate()
         state = self.store.file_state("a.jsonl")
         self.assertEqual((state["size"], state["read_offset"]), (None, 0))
-        self.assertEqual(self.store.schema_version(), 4)
+        self.assertEqual(self.store.schema_version(), SCHEMA_VERSION)
 
     def test_cost_state_keeps_larger_total(self):
         cs = lambda total: CostState("claude_code:s1", 1, total, 5, False, {"m": {"costUSD": total}})
@@ -46,6 +46,26 @@ class StoreTest(unittest.TestCase):
         row = self.store.conn.execute("SELECT output FROM usage WHERE uid='u1'").fetchone()
         self.assertEqual(row[0], 50)
         self.assertEqual(self.store.counts()["usage"], 1)
+
+    def test_tie_in_time_goes_to_the_smaller_session_whatever_the_order(self):
+        # a resumed session repeats an answer with the same time stamp and no copy marker (S17)
+        a = rec(session_key="claude_code:b-later", project_key="p-b")
+        b = rec(session_key="claude_code:a-first", project_key="p-a")
+        results = []
+        for order in ((a, b), (b, a)):
+            store = Store(":memory:")
+            for r in order:
+                store.upsert_usage([r])
+            results.append(tuple(store.conn.execute("SELECT session_key, project_key FROM usage").fetchone()))
+            store.close()
+        self.assertEqual(results, [("claude_code:a-first", "p-a")] * 2)
+        # an earlier time still wins over the key, and an original still wins over a copy
+        store = Store(":memory:")
+        store.upsert_usage([rec(session_key="claude_code:z", ts="2026-11-05T09:00:00.000Z")])
+        store.upsert_usage([rec(session_key="claude_code:a")])
+        store.upsert_usage([rec(session_key="claude_code:0", ts="2026-11-05T08:00:00.000Z", is_copy=True)])
+        self.assertEqual(store.conn.execute("SELECT session_key FROM usage").fetchone()[0], "claude_code:z")
+        store.close()
 
     def test_bool_fields_stored_as_int(self):
         self.store.upsert_usage([rec(is_sidechain=True)])

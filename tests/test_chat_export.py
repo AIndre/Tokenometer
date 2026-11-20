@@ -12,6 +12,8 @@ from pathlib import Path
 from unittest import mock
 
 from tests import chat_fixture as fx
+from tests.fixture_builder import _assistant, _usage, _user, _write
+from tests.test_compactions import compact as compact_line
 from tokenometer import paths
 from tokenometer.analysis import aggregate
 from tokenometer.cli import main
@@ -306,13 +308,13 @@ class ChatCliTest(unittest.TestCase):
                 if fmt == "json":  # ASCII-encoded JSON: compare the decoded document
                     doc = json.loads(data)["data"]
                     titles = [c["title"] for c in doc["overview"]["columns"]]
-                    self.assertIn("davon geschätzt (Token, Chat)", titles)
+                    self.assertIn("davon geschätzt (Token)", titles)
                     self.assertEqual(doc["overview"]["rows"][-1]["estimated_tokens"],
                                      doc["overview"]["rows"][-1]["total_tokens"])
                     self.assertTrue(any(r["value"].startswith("≈ = geschätzt") for r in doc["notes"]["rows"]))
                 if fmt == "md":
                     text = data.decode("utf-8")
-                    self.assertIn("davon geschätzt (Token, Chat)", text)
+                    self.assertIn("davon geschätzt (Token)", text)
                     self.assertIn("≈ = geschätzt", text)
 
     def test_report_twins_carry_the_estimated_sums(self):
@@ -347,8 +349,57 @@ class ChatCliTest(unittest.TestCase):
         info = json.loads(out)["data"]
         texts = "\n".join(info["texts"])
         self.assertIn("≈ ", texts)
-        self.assertIn("der Token geschätzt (Chat)", texts)
+        self.assertIn("der Token geschätzt", texts)
         self.assertNotIn(fx.MARK, texts)
+
+    def write_compaction(self):
+        """A Claude Code session with one compaction (Frage 30): estimated like the chat, explained separately."""
+        cwd = "D:\\proj\\delta"
+        _write(self.tmp / "noclaude" / "projects" / "D--proj-delta" / "S1.jsonl", [
+            _user("S1", "2026-11-01T08:00:00.000Z", cwd),
+            _assistant("S1", "2026-11-01T08:00:05.000Z", "msg_S1", "req_S1", "claude-sonnet-4-6", _usage(5, 100, cr=1000),
+                       "end_turn", cwd),
+            compact_line("S1", "2026-11-01T08:00:10.000Z", "cb-1", 700000),
+        ])
+        self.assertEqual(self.run_cli("ingest")[0], 0)
+
+    def test_chat_and_compaction_notes_are_separate(self):
+        self.write_compaction()
+        self.run_cli("import-chat", str(self.export))
+        doc = json.loads(self.run_cli("daily", "--no-ingest", "--json")[1])["data"]["total"]
+        self.assertEqual((doc["estimated_records"], doc["chat_estimated_records"]), (4, 3))
+        chat_tokens = doc["chat_estimated_tokens"]
+        self.assertEqual(doc["estimated_tokens"] - chat_tokens, 705000)  # cache read 700,000 + output 5,000
+        code, out, err = self.run_cli("daily", "--no-ingest")
+        self.assertEqual(code, 0, err)
+        self.assertIn("in 3 Chat-Antworten aus dem claude.ai-Export", out)  # the chat note counts the chat only
+        self.assertIn("≈ = geschätzt: 705.000 Token in 1 Komprimierungen in Claude Code", out)
+        target = self.tmp / "x.md"
+        self.assertEqual(self.run_cli("export", "--format", "md", "--out", str(target), "--no-ingest")[0], 0)
+        text = target.read_text(encoding="utf-8")
+        self.assertIn("in 3 Chat-Antworten", text)
+        self.assertIn("in 1 Komprimierungen in Claude Code", text)
+        # both twins sum the estimated part the same way, split by the chat category
+        report = self.tmp / "report.html"
+        self.assertEqual(self.run_cli("report", "--out", str(report), "--no-ingest")[0], 0)
+        data = htmlreport.extract_data(report.read_text(encoding="utf-8"))
+        self.assertEqual(data["meta"]["compaction_output_tokens"], 5000)
+        rep = aggregate.select(data)["total"]
+        self.assertEqual((rep["estimated_records"], rep["estimated_tokens"]), (4, doc["estimated_tokens"]))
+        chat = aggregate.select(data, category="chat")["total"]
+        self.assertEqual((chat["estimated_records"], chat["estimated_tokens"]), (3, chat_tokens))
+        browser = headless.find_browser()
+        if browser is None:
+            return
+        work = self.tmp / "browser"
+        work.mkdir()
+        res = headless.selftest(browser, report, work, 1280, 900, "light")
+        self.assertTrue(res.get("ok"), res)
+        footer = "\n".join(res["footer"])
+        self.assertIn("1 Komprimierungen in Claude Code", footer)
+        self.assertIn("aus dem claude.ai-Export", footer)
+        self.assertIn("705.000 Token", footer)
+        self.assertNotIn(fx.MARK, footer)
 
     def test_changed_factor_applies_without_new_import(self):
         self.run_cli("import-chat", str(self.export))

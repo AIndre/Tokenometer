@@ -450,7 +450,7 @@
   "export.note.hours_value": "بالساعات العشرية (1.5 = ساعة و30 دقيقة)",
   "export.note.no_price": "بلا سعر",
   "export.note.estimated": "القيم التقديرية",
-  "export.col.estimated_tokens": "منها تقديري (الرموز، chat)",
+  "export.col.estimated_tokens": "منها تقديري (الرموز)",
   "export.note.hidden": "مخفي",
   "export.anonymous_value": "(مجهول)",
   "export.yes": "نعم",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "غير مجهول: تُظهر الصورة أسماء مشاريعك والاسم المستعار. تُنشأ الصورة في متصفحك فقط؛ لا يُرفع شيء.",
   "report.share.made_with": "أُنشئ بواسطة {name}",
   "report.share.note": "التكاليف تقديرية (قيمة API، وليست فاتورة)",
-  "report.share.estimated": "≈ {share} من الرموز تقديرية (chat)",
+  "report.share.estimated": "≈ {share} من الرموز تقديرية",
   "report.share.title": "استخدامي لـ Claude",
   "report.share.tokens": "الرموز (إدخال، إخراج، Cache)",
   "report.share.cost": "قيمة API (تقديرية)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "فشلت الاستعادة إلى {path} ({error}). هل ما زال Tokenometer يعمل (الخادم، أيقونة الدرج)؟ أوقفه وحاول مرة أخرى.",
   "config.ignored": "ملاحظة: يتم تجاهل الإعدادات غير الصالحة في {path} وتُطبَّق القيمة الافتراضية: {keys}. اعرضها بـ `tokenometer config get` وصحّحها بـ `tokenometer config set`.",
   "cli.error.file": "تعذّرت كتابة الملف أو قراءته ({error}): {path}. هل هو مجلد، أم تنقص الصلاحية، أم أن الملف مفتوح حاليًا؟",
-  "tray.export_failed": "فشل التصدير إلى Excel: {path}. هل ما زال ملف بالاسم نفسه مفتوحًا في Excel؟"
+  "tray.export_failed": "فشل التصدير إلى Excel: {path}. هل ما زال ملف بالاسم نفسه مفتوحًا في Excel؟",
+  "cli.export.no_stdout": "لا يمكن طباعة ملفات PDF وPNG على الشاشة؛ يرجى تحديد --out مع اسم ملف.",
+  "doctor.cowork_hidden": "منها طلبات مخفية (ضغط، حد الإخراج) {hidden} ({records} إدخالات من modelUsage).",
+  "doctor.compactions": "عمليات الضغط في Claude Code: {n} في {sessions} جلسات ({pre} رمزًا من السياق قبلها). طلباتها غير موجودة في السجل ولا تُحتسب؛ تقدير تقريبي {usd}.",
+  "compaction.estimated_note": "≈ = تقديري: {tokens} رمزًا في {records} عملية ضغط في Claude Code. طلبها غير موجود في السجل؛ يُفترض أن قراءة الذاكرة المؤقتة = حجم المحادثة قبلها و{output} رمز إخراج (نحو ±30 %). يمكن الإيقاف بالإعداد estimate_compactions = false.",
+  "report.foot.compaction_estimated": "≈ = تقديري: {tokens} رمزًا ({share}) هي {records} عملية ضغط في Claude Code طلبها غير موجود في السجل (قراءة الذاكرة المؤقتة = حجم المحادثة قبلها، و{output} رمز إخراج مفترض، نحو ±30 %).",
+  "doctor.compactions.counted": "عمليات الضغط في Claude Code: {n} في {sessions} جلسة ({pre} رمزًا من المحادثة قبلها). طلباتها غير موجودة في السجل؛ تُحتسب تقديريًا ({usd}، معلَّمة بـ ≈)."
 }

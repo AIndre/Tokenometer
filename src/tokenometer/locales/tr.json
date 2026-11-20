@@ -450,7 +450,7 @@
   "export.note.hours_value": "ondalık saat olarak (1,5 = 1 sa 30 dk)",
   "export.note.no_price": "Fiyatsız",
   "export.note.estimated": "Tahmini değerler",
-  "export.col.estimated_tokens": "bunun tahmini kısmı (token, chat)",
+  "export.col.estimated_tokens": "bunun tahmini kısmı (token)",
   "export.note.hidden": "Gizli",
   "export.anonymous_value": "(anonim)",
   "export.yes": "evet",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "Anonim değil: resim proje adlarınızı ve takma adı gösterir. Resim yalnızca tarayıcınızda yapılır; hiçbir şey yüklenmez.",
   "report.share.made_with": "{name} ile yapıldı",
   "report.share.note": "Maliyetler tahmini (API değeri, fatura değil)",
-  "report.share.estimated": "token'ın ≈ {share} kadarı tahmini (chat)",
+  "report.share.estimated": "token'ın ≈ {share} kadarı tahmini",
   "report.share.title": "Claude kullanımım",
   "report.share.tokens": "token (girdi, çıktı, önbellek)",
   "report.share.cost": "API değeri (tahmini)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "{path} konumuna geri yükleme başarısız oldu ({error}). Tokenometer hâlâ çalışıyor mu (sunucu, tepsi)? Kapatıp yeniden deneyin.",
   "config.ignored": "Not: {path} içindeki geçersiz ayarlar yok sayılıyor, varsayılan değer geçerli: {keys}. `tokenometer config get` ile görüntüleyin, `tokenometer config set` ile düzeltin.",
   "cli.error.file": "Dosya yazılamadı veya okunamadı ({error}): {path}. Bir klasör mü, izin mi eksik, yoksa dosya şu anda açık mı?",
-  "tray.export_failed": "Excel dışa aktarımı başarısız: {path}. Aynı adlı bir dosya hâlâ Excel'de açık mı?"
+  "tray.export_failed": "Excel dışa aktarımı başarısız: {path}. Aynı adlı bir dosya hâlâ Excel'de açık mı?",
+  "cli.export.no_stdout": "PDF ve PNG dosyaları ekrana yazdırılamaz; lütfen --out ile bir dosya adı verin.",
+  "doctor.cowork_hidden": "Bunun içinde gizli istekler (sıkıştırma, çıktı sınırı) {hidden} (modelUsage'dan {records} kayıt).",
+  "doctor.compactions": "Claude Code sıkıştırmaları: {sessions} oturumda {n} ({pre} token önceki bağlam). İstekleri günlükte yok ve sayılmıyor; kaba tahmin {usd}.",
+  "compaction.estimated_note": "≈ = tahmini: Claude Code'daki {records} sıkıştırmada {tokens} token. İstekleri günlükte yok; önbellek okuma = önceki konuşma boyutu ve {output} çıktı tokeni varsayıldı (yaklaşık ±30 %). estimate_compactions = false ayarıyla kapatılır.",
+  "report.foot.compaction_estimated": "≈ = tahmini: {tokens} token ({share}), isteği günlükte olmayan {records} Claude Code sıkıştırmasıdır (önbellek okuma = önceki konuşma boyutu, {output} çıktı tokeni varsayıldı, yaklaşık ±30 %).",
+  "doctor.compactions.counted": "Claude Code sıkıştırmaları: {sessions} oturumda {n} (öncesinde {pre} token konuşma). İstekleri günlükte yok; tahmini olarak sayıldı ({usd}, ≈ ile işaretli)."
 }

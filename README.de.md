@@ -60,7 +60,7 @@ Das legt eine geplante Windows-Aufgabe an, die stündlich prüft und alle 24 Stu
 
 ## Kosten sind geschätzt
 
-Alle Kosten sind **geschätzte** API-Gegenwerte aus Token-Zahlen und einer Preistabelle. Sie sind keine Rechnung und bilden dein Abo nicht ab. Fehlt eine Quelle, steht dort „nicht messbar“, nie ein geratener Wert. Token im Chat werden aus der Zeichenzahl geschätzt (Standard 1,8 Zeichen je Token, einstellbar; eigenen Wert mit `scripts/calibrate_chat_factor.py` messen) und mit „≈“ gekennzeichnet.
+Alle Kosten sind **geschätzte** API-Gegenwerte aus Token-Zahlen und einer Preistabelle. Sie sind keine Rechnung und bilden dein Abo nicht ab. Fehlt eine Quelle, steht dort „nicht messbar“, nie ein geratener Wert. Token im Chat werden aus der Zeichenzahl geschätzt (Standard 1,8 Zeichen je Token, einstellbar; eigenen Wert mit `scripts/calibrate_chat_factor.py` messen) und mit „≈“ gekennzeichnet. Komprimierungen in Claude Code, deren Anfrage nicht im Protokoll steht, zählen ebenfalls geschätzt mit „≈“ (Einstellung `estimate_compactions`).
 
 ## Maschinell übersetzte Sprachen
 

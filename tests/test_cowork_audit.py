@@ -23,8 +23,8 @@ RESULT_C1 = {  # key order as measured in some real lines: is_error first, type 
     "is_error": False, "duration_api_ms": 3000, "num_turns": 2, "result": SECRET, "session_id": "C1", "uuid": "r1",
     "type": "result", "subtype": "success", "duration_ms": 60000, "total_cost_usd": 0.05,
     "timestamp": "2026-09-01T10:01:30.000Z", "usage": {"input_tokens": 1}, "permission_denials": [SECRET],
-    "modelUsage": {"claude-opus-5": _mu(2, 20, cr=2000, cw=200, cost=0.04),
-                   "claude-opus-5[1m]": _mu(1, 1, cost=0.001),     # same model as in the transcript
+    "modelUsage": {"claude-opus-5": _mu(1, 10, cr=1000, cw=100, cost=0.02),  # = transcript (2 answers)
+                   "claude-opus-5[1m]": _mu(1, 10, cr=1000, cw=100, cost=0.021),  # same model as in the transcript
                    HAIKU: _mu(100, 50, cost=0.009)},                # background model, not in the transcript
 }
 RATE = {"type": "rate_limit_event", "_audit_timestamp": "2026-09-01T10:01:31.000Z",
@@ -114,6 +114,117 @@ class CoworkAuditTest(unittest.TestCase):
         self.store.conn.execute("PRAGMA wal_checkpoint(FULL)")
         raw = b"".join(p.read_bytes() for p in self.tmp.glob("db.sqlite*"))
         self.assertNotIn(SECRET.encode(), raw)
+
+    # --- A6.3: audit turns, hidden requests, aborted turns (measured 15.11.2026, docs/abgleich-cowork-audit.md) ---
+
+    def write_transcript(self, *answers):
+        from tests.fixture_builder import _user, _write
+        from tests.test_cowork import CWD, _cowork
+        _write(self.audit.parent / ".claude" / "projects" / "-cowork-folder" / "C1.jsonl",
+               [_user("C1", "2026-09-01T10:00:00.000Z", CWD)] + [_cowork("C1", ts, mid) for ts, mid in answers])
+
+    @staticmethod
+    def result(uuid, ts, **usage):
+        return {"type": "result", "subtype": "success", "session_id": "C1", "uuid": uuid, "total_cost_usd": 0.01,
+                "timestamp": ts, "duration_ms": 1000, "result": SECRET,
+                "modelUsage": {model: _mu(*u) for model, u in usage.items()}}
+
+    def hidden(self):
+        return [(r["uid"].split(":")[-3], r["model"], r["input"], r["output"], r["cache_write_5m"], r["cache_write_1h"],
+                 r["cache_read"]) for r in self.q("SELECT * FROM usage WHERE uid LIKE 'cowork_audit:%:hidden'")]
+
+    def test_compaction_request_becomes_hidden_row(self):
+        # each transcript answer: input 1, output 10, cache write 100 (1h), cache read 1000 (test_cowork._cowork).
+        # Turn r1 is billed with an automatic compaction on top (measured: ~165k cache read, ~5k output, no
+        # transcript line); turn r2 has exactly its transcript answer.
+        self.write_transcript(("2026-09-01T10:00:05.000Z", "msg_K1"), ("2026-09-01T10:01:00.000Z", "msg_K2"))
+        self.write_audit([
+            self.result("r1", "2026-09-01T10:00:30.000Z", **{"claude-opus-5": (1 + 5, 10 + 400, 1000 + 1500, 100 + 300)}),
+            self.result("r2", "2026-09-01T10:01:30.000Z", **{"claude-opus-5[1m]": (1, 10, 1000, 100)}),
+        ])
+        stats = self.ingest()
+        self.assertEqual(stats.background_records_new, 1)
+        # cache writes take the turn's transcript split (all 1h here, as measured in Cowork)
+        self.assertEqual(self.hidden(), [("r1", "claude-opus-5", 5, 400, 0, 300, 1500)])
+        self.assertEqual(self.ingest().background_records_new, 0)  # second run: nothing doubles
+        self.assertEqual(len(self.hidden()), 1)
+        check = cowork_audit_check(self.store, load_fallback())
+        self.assertEqual((check["hidden_records"], check["background_records"], check["turns_transcript_less"],
+                          check["turns_transcript_more"]), (1, 0, 1, 0))
+        self.assertGreater(check["ours_hidden_usd"], 0)
+        tokens = check["turn_tokens"]["claude-opus-5"]
+        self.assertEqual((tokens["transcript"]["output"], tokens["audit"]["output"]), (20, 420))
+        # transcript + hidden = Cowork's own count, per field
+        total = self.q("SELECT SUM(input), SUM(output), SUM(cache_write_5m + cache_write_1h), SUM(cache_read) "
+                       "FROM usage WHERE model = 'claude-opus-5'")[0]
+        self.assertEqual(tuple(total), (7, 420, 500, 3500))
+
+    def test_aborted_turn_is_counted_from_the_transcript_only(self):
+        # measured: Opus 5 had 436,166 cache-write tokens in 4 turns without result line (aborted, Cowork's
+        # total_cost_usd never covers them). They stay in the count, fall into the next turn and create no row.
+        self.write_transcript(("2026-09-01T10:00:05.000Z", "msg_K1"), ("2026-09-01T10:01:00.000Z", "msg_K2"),
+                              ("2026-09-01T10:02:00.000Z", "msg_K4"))
+        self.write_audit([
+            self.result("r1", "2026-09-01T10:00:30.000Z", **{"claude-opus-5": (1, 10, 1000, 100)}),
+            # the turn with msg_K2 ends without result line
+            self.result("r3", "2026-09-01T10:02:30.000Z", **{"claude-opus-5": (1, 10, 1000, 100)}),
+        ])
+        self.ingest()
+        self.assertEqual(self.hidden(), [])
+        self.assertEqual(self.q("SELECT COUNT(*) FROM usage WHERE model = 'claude-opus-5' AND session_key = "
+                                "'cowork_local:C1'")[0][0], 3)
+        check = cowork_audit_check(self.store, load_fallback())
+        self.assertEqual((check["hidden_records"], check["turns_transcript_more"], check["turns_transcript_less"]),
+                         (0, 1, 0))
+
+    def test_hidden_row_follows_a_growing_transcript(self):
+        # a running session: the result line is there, the transcript still lacks an answer -> the gap shrinks
+        # and the row disappears once the answer arrives (no stale double count)
+        self.write_transcript(("2026-09-01T10:00:05.000Z", "msg_K1"))
+        self.write_audit([self.result("r1", "2026-09-01T10:01:30.000Z", **{"claude-opus-5": (2, 20, 2000, 200)})])
+        self.ingest()
+        self.assertEqual(self.hidden(), [("r1", "claude-opus-5", 1, 10, 0, 100, 1000)])
+        self.write_transcript(("2026-09-01T10:00:05.000Z", "msg_K1"), ("2026-09-01T10:01:00.000Z", "msg_K2"))
+        self.ingest()
+        self.assertEqual(self.hidden(), [])
+
+    def test_turn_without_own_answer_gets_no_hidden_row(self):
+        # all answers of the copy belong to the original (§6.2); its audit still bills them. Without the
+        # own-answer rule the copy's whole turn would count a second time.
+        from tests.fixture_builder import _write
+        from tests.test_cowork import _cowork
+        user = self.audit.parent.parent
+        _write(user / "local_s2" / ".claude" / "projects" / "-x" / "C2.jsonl", [
+            _cowork("C2", "2026-09-03T08:00:00.000Z", "msg_K1")])
+        _write(user / "local_s2" / "audit.jsonl", [
+            {"type": "result", "session_id": "C2", "uuid": "r9", "total_cost_usd": 0.02,
+             "timestamp": "2026-09-01T09:00:00.000Z",  # before the copy's own answer: window without answers
+             "modelUsage": {"claude-opus-5": _mu(1, 10, 1000, 100)}},
+            {"type": "result", "session_id": "C2", "uuid": "r10", "total_cost_usd": 0.02,
+             "timestamp": "2026-09-03T08:00:10.000Z", "modelUsage": {"claude-opus-5": _mu(1, 10, 1000, 100)}},
+        ])
+        self.write_audit([RESULT_C1])
+        self.ingest()
+        self.assertEqual(self.hidden(), [])
+        own = self.q("SELECT session_key, uid FROM session_requests WHERE session_key = 'cowork_local:C2'")
+        self.assertEqual([tuple(r) for r in own], [("cowork_local:C2", "anthropic:msg_K1:req_msg_K1")])
+
+    def test_schema_5_database_rereads_cowork_and_finds_hidden_requests(self):
+        from tokenometer.store.db import SCHEMA_VERSION, Store
+        self.write_transcript(("2026-09-01T10:00:05.000Z", "msg_K1"))
+        self.write_audit([self.result("r1", "2026-09-01T10:00:30.000Z", **{"claude-opus-5": (1, 10 + 400, 1000, 100)})])
+        self.ingest()
+        # turn the database back into schema 5: no session_requests, no hidden rows
+        self.store.conn.execute("DROP TABLE session_requests")
+        self.store.conn.execute("DELETE FROM usage WHERE uid LIKE 'cowork_audit:%'")
+        self.store.conn.execute("UPDATE meta SET value = '5' WHERE key = 'schema_version'")
+        self.store.commit()
+        self.store.close()
+        self.store = Store(self.tmp / "db.sqlite")
+        self.assertEqual(self.store.schema_version(), SCHEMA_VERSION)
+        self.assertEqual(self.q("SELECT COUNT(*) FROM source_files WHERE source = 'cowork_local' AND read_offset > 0")[0][0], 0)
+        self.ingest()
+        self.assertEqual(self.hidden(), [("r1", "claude-opus-5", 0, 400, 0, 0, 0)])
 
     def test_resets_at_conversion(self):
         # 1788256800 s = 2026-09-01T10:00:00Z (hand check: 1788220800 = 2026-09-01T00:00:00Z, + 10 h = 36000 s)

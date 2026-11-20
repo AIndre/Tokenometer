@@ -18,7 +18,7 @@ from tests.fixture_builder import build
 from tokenometer import paths
 from tokenometer.cli import main
 from tokenometer.store import backup
-from tokenometer.store.db import Store
+from tokenometer.store.db import SCHEMA_VERSION, Store
 
 T0 = datetime(2026, 11, 6, 3, 0, tzinfo=timezone.utc)
 
@@ -65,12 +65,17 @@ class BackupCoreTest(unittest.TestCase):
     def test_backup_to_a_unc_target(self):
         drive = os.path.splitdrive(str(self.tmp))[0]  # e.g. "D:"
         unc = Path("\\\\localhost\\" + drive[0] + "$" + str(self.tmp)[len(drive):]) / "unc ziel"
+        # write nothing through the share unless it provably points at our own temp folder: a marker created
+        # locally must be visible under the UNC name first (one-time task 15.11.2026, folder D:\localhost)
+        local = self.tmp / "unc ziel"
+        local.mkdir()
+        (local / "marker.txt").write_text("unc-check", encoding="utf-8")
         try:
-            reachable = unc.parent.is_dir()
+            reachable = (unc / "marker.txt").read_text(encoding="utf-8") == "unc-check"
         except OSError:
             reachable = False
         if not reachable:
-            self.skipTest("administrative share not reachable")
+            self.skipTest("administrative share not reachable or not our temp folder")
         res = backup.make_backup(self.db, self.cfg, unc, keep=3, now=T0)
         # the share is only another name for our own temp folder: the copy must land there and nowhere else
         # (15.11.2026: a shell had turned a typed \\localhost\D$ into a stray folder D:\localhost)
@@ -140,7 +145,7 @@ class BackupCoreTest(unittest.TestCase):
         self.assertEqual(usage_count(self.db), 1)
         self.assertEqual(usage_count(Path(saved)), 2)
         self.store = Store(self.db)  # the restored file opens normally
-        self.assertEqual(self.store.schema_version(), 4)
+        self.assertEqual(self.store.schema_version(), SCHEMA_VERSION)
 
     def test_restore_refuses_a_file_that_is_no_database(self):
         bad = self.tmp / "kaputt.sqlite"

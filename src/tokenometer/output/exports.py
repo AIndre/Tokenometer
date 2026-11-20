@@ -19,7 +19,8 @@ from datetime import date, datetime, tzinfo
 from typing import Any
 
 from tokenometer import __version__
-from tokenometer.analysis.query import Analyzer, Filters
+from tokenometer.analysis.costcheck import COMPACTION_OUTPUT_TOKENS
+from tokenometer.analysis.query import Analyzer, Filters, estimated_parts
 from tokenometer.analysis.timing import parse_ts
 from tokenometer.config import DEFAULTS
 from tokenometer.i18n import Translator
@@ -195,11 +196,16 @@ def build_dataset(analyzer: Analyzer, config: dict[str, Any], tr: Translator, f:
         [t("export.note.timezone"), tz_name],
         [t("export.note.hours"), t("export.note.hours_value")],
     ]
-    if total.get("estimated_records"):
+    chat_records, comp_records, comp_tokens = estimated_parts(total)
+    if chat_records:
         note_rows.append([t("export.note.estimated"), t(
-            "chat.estimated_note", tokens=tr.number(total["estimated_tokens"]), records=tr.number(total["estimated_records"]),
+            "chat.estimated_note", tokens=tr.number(total["chat_estimated_tokens"]), records=tr.number(chat_records),
             factor=tr.number(float(config.get("chat_chars_per_token") or DEFAULTS["chat_chars_per_token"]), 1),
             minutes=tr.number(analyzer.timing.chat_minutes))])
+    if comp_records:  # Frage 30: Claude Code compactions, estimated
+        note_rows.append([t("export.note.estimated"), t(
+            "compaction.estimated_note", tokens=tr.number(comp_tokens), records=tr.number(comp_records),
+            output=tr.number(COMPACTION_OUTPUT_TOKENS))])
     if total.get("no_price_records"):
         note_rows.append([t("export.note.no_price"), t("cost.no_price_records", n=tr.number(total["no_price_records"]))])
     if cats.get("hidden_records"):

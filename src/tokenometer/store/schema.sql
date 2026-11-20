@@ -10,7 +10,8 @@ CREATE TABLE IF NOT EXISTS source_files (
   read_offset INTEGER,
   first_seen TEXT,
   last_ingest TEXT,
-  missing_since TEXT
+  missing_since TEXT,
+  tail_hash TEXT                   -- schema 5: hash of the bytes just before read_offset (replaced-file check)
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -51,7 +52,8 @@ CREATE TABLE IF NOT EXISTS usage (
   is_copy INTEGER NOT NULL DEFAULT 0,
   estimated INTEGER NOT NULL DEFAULT 0,
   client_version TEXT,
-  source_path TEXT
+  source_path TEXT,
+  raw_project_key TEXT             -- schema 5: project of the line's cwd; project_key is it mapped to a root
 );
 CREATE INDEX IF NOT EXISTS usage_ts ON usage(ts);
 CREATE INDEX IF NOT EXISTS usage_session ON usage(session_key);
@@ -101,6 +103,27 @@ CREATE TABLE IF NOT EXISTS session_models (  -- schema 3 (S3): models seen in a 
   session_key TEXT NOT NULL,                 -- before duplicates are attributed to the original session
   model TEXT NOT NULL,
   PRIMARY KEY (session_key, model)
+);
+
+CREATE TABLE IF NOT EXISTS session_requests (  -- schema 6 (S14): answers of a Cowork session's own transcript file
+  session_key TEXT NOT NULL,                   -- (before duplicates move to the original); ids and times only,
+  uid TEXT NOT NULL,                           -- tokens stay in usage. Used to split the session into audit turns
+  model TEXT NOT NULL,                         -- and find hidden requests (§6.8.1, A6.3)
+  ts TEXT NOT NULL,
+  PRIMARY KEY (session_key, uid)
+);
+
+CREATE TABLE IF NOT EXISTS compactions (       -- schema 7 (S15): system/compact_boundary lines, numbers only.
+  session_key TEXT NOT NULL,                   -- The summarizing request is not in the log (§6.1a, Frage 30);
+  uuid TEXT NOT NULL,                          -- a resumed session repeats the line with the same uuid, so
+  ts TEXT NOT NULL,                            -- totals count DISTINCT uuid
+  trigger TEXT,
+  model TEXT,                                  -- last real answer before it in the same file
+  pre_tokens INTEGER NOT NULL DEFAULT 0,
+  post_tokens INTEGER NOT NULL DEFAULT 0,
+  duration_ms INTEGER NOT NULL DEFAULT 0,
+  source_path TEXT,
+  PRIMARY KEY (session_key, uuid)
 );
 
 CREATE TABLE IF NOT EXISTS snapshots (

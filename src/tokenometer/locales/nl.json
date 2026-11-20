@@ -450,7 +450,7 @@
   "export.note.hours_value": "in decimale uren (1.5 = 1 u 30 min)",
   "export.note.no_price": "Zonder prijs",
   "export.note.estimated": "Geschatte waarden",
-  "export.col.estimated_tokens": "waarvan geschat (tokens, chat)",
+  "export.col.estimated_tokens": "waarvan geschat (tokens)",
   "export.note.hidden": "Verborgen",
   "export.anonymous_value": "(anoniem)",
   "export.yes": "ja",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "Niet anoniem: de afbeelding toont je projectnamen en het pseudoniem. De afbeelding wordt alleen in je browser gemaakt; er wordt niets geüpload.",
   "report.share.made_with": "gemaakt met {name}",
   "report.share.note": "Kosten geschat (API-waarde, geen rekening)",
-  "report.share.estimated": "≈ {share} van de tokens geschat (chat)",
+  "report.share.estimated": "≈ {share} van de tokens geschat",
   "report.share.title": "Mijn Claude-gebruik",
   "report.share.tokens": "tokens (invoer, uitvoer, cache)",
   "report.share.cost": "API-waarde (geschat)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "Herstellen naar {path} is mislukt ({error}). Draait Tokenometer nog (server, systeemvak)? Stop het en probeer opnieuw.",
   "config.ignored": "Let op: ongeldige instellingen in {path} worden genegeerd, de standaardwaarde geldt: {keys}. Bekijk ze met `tokenometer config get`, corrigeer ze met `tokenometer config set`.",
   "cli.error.file": "Bestand kon niet worden geschreven of gelezen ({error}): {path}. Is het een map, ontbreekt de toestemming of is het bestand nu geopend?",
-  "tray.export_failed": "Excel-export mislukt: {path}. Is een bestand met dezelfde naam nog geopend in Excel?"
+  "tray.export_failed": "Excel-export mislukt: {path}. Is een bestand met dezelfde naam nog geopend in Excel?",
+  "cli.export.no_stdout": "PDF- en PNG-bestanden kunnen niet op het scherm worden getoond; geef --out met een bestandsnaam op.",
+  "doctor.cowork_hidden": "Waarvan verborgen verzoeken (compactie, uitvoerlimiet) {hidden} ({records} regels uit modelUsage).",
+  "doctor.compactions": "Compacties in Claude Code: {n} in {sessions} sessies ({pre} tokens context ervoor). De verzoeken staan niet in het logboek en worden niet meegeteld; ruwe schatting {usd}.",
+  "compaction.estimated_note": "≈ = geschat: {tokens} tokens in {records} compressies in Claude Code. Hun verzoek staat niet in het logboek; aangenomen: cache lezen = gespreksgrootte ervoor en {output} uitvoertokens (ongeveer ±30 %). Uitschakelen met de instelling estimate_compactions = false.",
+  "report.foot.compaction_estimated": "≈ = geschat: {tokens} tokens ({share}) zijn {records} compressies in Claude Code waarvan het verzoek niet in het logboek staat (cache lezen = gesprek ervoor, {output} uitvoertokens aangenomen, ongeveer ±30 %).",
+  "doctor.compactions.counted": "Compressies in Claude Code: {n} in {sessions} sessies ({pre} tokens gesprek ervoor). Hun verzoeken staan niet in het logboek; ze tellen geschat mee ({usd}, gemarkeerd met ≈)."
 }

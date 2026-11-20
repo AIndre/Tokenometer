@@ -20,6 +20,8 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import os
+import subprocess
+import sys
 import threading
 import webbrowser
 from dataclasses import dataclass, field
@@ -86,6 +88,21 @@ def due_alerts(plan: list[dict[str, Any]], thresholds: dict[str, Any], seen: set
     return out
 
 
+def open_folder(folder: Path) -> bool:
+    """Show a folder in the system's file manager (Explorer, Finder, the desktop's default); False if that
+    failed. Until S16 only Windows opened the export folder after "Export as Excel" (gap noted in S9)."""
+    try:
+        if hasattr(os, "startfile"):
+            os.startfile(folder)  # noqa: S606 - opens the folder in Explorer
+        else:
+            opener = "open" if sys.platform == "darwin" else "xdg-open"
+            subprocess.Popen([opener, str(folder)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:  # no file manager (headless Linux) or folder gone: the export itself worked
+        return False
+    return True
+
+
 def icon_image(color: tuple[int, int, int] = (217, 119, 87)):
     """A plain round icon drawn with Pillow (no image files in the package)."""
     from PIL import Image, ImageDraw
@@ -137,8 +154,7 @@ class Tray:
             if self.icon is not None:
                 self.icon.notify(self._tr().t("tray.export_failed", path=str(target)), "Tokenometer")
             return
-        if hasattr(os, "startfile"):
-            os.startfile(target.parent)  # noqa: S606 - opens the export folder in Explorer
+        open_folder(target.parent)
 
     def _tr(self):
         from tokenometer.i18n import Translator

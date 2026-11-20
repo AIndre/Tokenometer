@@ -200,6 +200,24 @@ class TrayRunTest(unittest.TestCase):
         self.assertEqual(len(notes), 2)
         self.assertIn("Excel", notes[0])
 
+    def test_export_folder_opens_on_every_platform(self):
+        # S9 gap, fixed S16: only Windows (os.startfile) opened the folder after "Export as Excel"
+        folder = Path(self.home)
+        for platform, opener in (("darwin", "open"), ("linux", "xdg-open")):
+            # an `os` without startfile, like on macOS/Linux
+            with mock.patch.object(tray, "os", types.SimpleNamespace()), \
+                    mock.patch.object(tray, "subprocess") as sp, mock.patch.object(tray.sys, "platform", platform):
+                self.assertTrue(tray.open_folder(folder))
+            self.assertEqual(sp.Popen.call_args.args[0], [opener, str(folder)])
+        with mock.patch.object(tray, "os", types.SimpleNamespace()), mock.patch.object(tray.sys, "platform", "linux"), \
+                mock.patch.object(tray.subprocess, "Popen", side_effect=FileNotFoundError("xdg-open")):
+            self.assertFalse(tray.open_folder(folder))  # headless Linux without a file manager
+        with mock.patch.object(tray.os, "startfile", create=True) as start:
+            self.assertTrue(tray.open_folder(folder))
+        start.assert_called_once_with(folder)
+        with mock.patch.object(tray.os, "startfile", create=True, side_effect=OSError("no explorer")):
+            self.assertFalse(tray.open_folder(folder))  # a missing file manager never breaks the export
+
     def test_missing_extra_is_a_clear_usage_error(self):
         err = io.StringIO()
         with mock.patch("tokenometer.tray.available", return_value=False), contextlib.redirect_stderr(err):

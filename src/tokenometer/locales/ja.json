@@ -450,7 +450,7 @@
   "export.note.hours_value": "10 進数の時間（1.5 = 1 時間 30 分）",
   "export.note.no_price": "価格なし",
   "export.note.estimated": "推定値",
-  "export.col.estimated_tokens": "うち推定（トークン、チャット）",
+  "export.col.estimated_tokens": "うち推定（トークン）",
   "export.note.hidden": "非表示",
   "export.anonymous_value": "（匿名）",
   "export.yes": "はい",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "匿名ではありません：画像にはプロジェクト名とペンネームが表示されます。画像はお使いのブラウザ内だけで作成され、何もアップロードされません。",
   "report.share.made_with": "{name} で作成",
   "report.share.note": "コストは推定（API 換算額であり請求額ではありません）",
-  "report.share.estimated": "トークンの ≈ {share} は推定（チャット）",
+  "report.share.estimated": "トークンの ≈ {share} は推定",
   "report.share.title": "私の Claude 利用状況",
   "report.share.tokens": "トークン（入力、出力、キャッシュ）",
   "report.share.cost": "API 換算額（推定）",
@@ -614,5 +614,11 @@
   "backup.error.restore": "{path} への復元に失敗しました（{error}）。Tokenometer（サーバー、トレイ）がまだ動いていませんか？終了してからもう一度お試しください。",
   "config.ignored": "注意：{path} の無効な設定は無視され、既定値が使われます：{keys}。`tokenometer config get` で確認し、`tokenometer config set` で修正してください。",
   "cli.error.file": "ファイルを書き込めないか読み込めませんでした（{error}）：{path}。フォルダーですか？権限がないか、ファイルが開いていませんか？",
-  "tray.export_failed": "Excel へのエクスポートに失敗しました：{path}。同じ名前のファイルが Excel で開いたままではありませんか？"
+  "tray.export_failed": "Excel へのエクスポートに失敗しました：{path}。同じ名前のファイルが Excel で開いたままではありませんか？",
+  "cli.export.no_stdout": "PDF と PNG ファイルは画面に出力できません。--out でファイル名を指定してください。",
+  "doctor.cowork_hidden": "うち非表示のリクエスト（コンパクション、出力上限）{hidden}（modelUsage から {records} 件）。",
+  "doctor.compactions": "Claude Code のコンパクション: {sessions} セッションで {n} 回（直前のコンテキスト {pre} トークン）。そのリクエストはログになく、集計されていません。概算 {usd}。",
+  "compaction.estimated_note": "≈ = 推定：Claude Code の圧縮 {records} 回で {tokens} トークン。そのリクエストはログにありません。キャッシュ読み取り = 圧縮前の会話サイズ、出力 {output} トークンと仮定（約 ±30 %）。設定 estimate_compactions = false でオフにできます。",
+  "report.foot.compaction_estimated": "≈ = 推定：{tokens} トークン（{share}）は Claude Code の圧縮 {records} 回分で、そのリクエストはログにありません（キャッシュ読み取り = 圧縮前の会話サイズ、出力 {output} トークンと仮定、約 ±30 %）。",
+  "doctor.compactions.counted": "Claude Code の圧縮：{sessions} セッションで {n} 回（圧縮前の会話 {pre} トークン）。リクエストはログにないため、推定として計上しています（{usd}、≈ で表示）。"
 }

@@ -450,7 +450,7 @@
   "export.note.hours_value": "以十进制小时计（1.5 = 1 小时 30 分钟）",
   "export.note.no_price": "无价格",
   "export.note.estimated": "估算值",
-  "export.col.estimated_tokens": "其中估算（Token，聊天）",
+  "export.col.estimated_tokens": "其中估算（Token）",
   "export.note.hidden": "已隐藏",
   "export.anonymous_value": "（匿名）",
   "export.yes": "是",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "非匿名：图片会显示您的项目名称和化名。图片仅在您的浏览器中生成；不会上传任何内容。",
   "report.share.made_with": "由 {name} 制作",
   "report.share.note": "费用为估算（API 价值，并非账单）",
-  "report.share.estimated": "≈ {share} 的 Token 为估算（聊天）",
+  "report.share.estimated": "≈ {share} 的 Token 为估算",
   "report.share.title": "我的 Claude 使用情况",
   "report.share.tokens": "Token（输入、输出、缓存）",
   "report.share.cost": "API 价值（估算）",
@@ -614,5 +614,11 @@
   "backup.error.restore": "恢复到 {path} 失败（{error}）。Tokenometer（服务器、托盘）是否仍在运行？请关闭后重试。",
   "config.ignored": "提示：{path} 中的无效设置将被忽略，改用默认值：{keys}。可用 `tokenometer config get` 查看，用 `tokenometer config set` 修正。",
   "cli.error.file": "无法写入或读取文件（{error}）：{path}。它是文件夹吗？是否缺少权限，或文件正被打开？",
-  "tray.export_failed": "Excel 导出失败：{path}。是否有同名文件仍在 Excel 中打开？"
+  "tray.export_failed": "Excel 导出失败：{path}。是否有同名文件仍在 Excel 中打开？",
+  "cli.export.no_stdout": "PDF 和 PNG 文件无法打印到屏幕；请用 --out 指定文件名。",
+  "doctor.cowork_hidden": "其中隐藏请求（压缩、输出上限）{hidden}（来自 modelUsage 的 {records} 条记录）。",
+  "doctor.compactions": "Claude Code 中的压缩：{sessions} 个会话中 {n} 次（压缩前上下文 {pre} 个令牌）。其请求不在日志中，未计入；粗略估计 {usd}。",
+  "compaction.estimated_note": "≈ = 估算：Claude Code 中 {records} 次压缩共 {tokens} 个 Token。其请求不在日志中；假定缓存读取 = 压缩前的对话大小，输出 {output} 个 Token（约 ±30 %）。可通过设置 estimate_compactions = false 关闭。",
+  "report.foot.compaction_estimated": "≈ = 估算：{tokens} 个 Token（{share}）来自 Claude Code 的 {records} 次压缩，其请求不在日志中（缓存读取 = 压缩前的对话大小，假定输出 {output} 个 Token，约 ±30 %）。",
+  "doctor.compactions.counted": "Claude Code 压缩：{sessions} 个会话中共 {n} 次（压缩前对话共 {pre} 个 Token）。其请求不在日志中，已按估算计入（{usd}，以 ≈ 标记）。"
 }

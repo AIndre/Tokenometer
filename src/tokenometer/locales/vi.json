@@ -450,7 +450,7 @@
   "export.note.hours_value": "theo giờ thập phân (1,5 = 1 giờ 30 phút)",
   "export.note.no_price": "Chưa có giá",
   "export.note.estimated": "Giá trị ước tính",
-  "export.col.estimated_tokens": "trong đó ước tính (token, chat)",
+  "export.col.estimated_tokens": "trong đó ước tính (token)",
   "export.note.hidden": "Đã ẩn",
   "export.anonymous_value": "(ẩn danh)",
   "export.yes": "có",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "Không ẩn danh: hình ảnh hiển thị tên dự án và bút danh của bạn. Hình ảnh chỉ được tạo trong trình duyệt của bạn; không có gì được tải lên.",
   "report.share.made_with": "tạo bằng {name}",
   "report.share.note": "Chi phí ước tính (giá trị API, không phải hóa đơn)",
-  "report.share.estimated": "≈ {share} token là ước tính (chat)",
+  "report.share.estimated": "≈ {share} token là ước tính",
   "report.share.title": "Việc tôi dùng Claude",
   "report.share.tokens": "token (đầu vào, đầu ra, cache)",
   "report.share.cost": "Giá trị API (ước tính)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "Khôi phục vào {path} thất bại ({error}). Tokenometer còn đang chạy (máy chủ, khay hệ thống)? Hãy tắt rồi thử lại.",
   "config.ignored": "Lưu ý: các thiết lập không hợp lệ trong {path} bị bỏ qua, giá trị mặc định được áp dụng: {keys}. Xem bằng `tokenometer config get`, sửa bằng `tokenometer config set`.",
   "cli.error.file": "Không thể ghi hoặc đọc tệp ({error}): {path}. Đó là thư mục, thiếu quyền, hay tệp đang mở?",
-  "tray.export_failed": "Xuất Excel thất bại: {path}. Có tệp cùng tên vẫn đang mở trong Excel không?"
+  "tray.export_failed": "Xuất Excel thất bại: {path}. Có tệp cùng tên vẫn đang mở trong Excel không?",
+  "cli.export.no_stdout": "Không thể in tệp PDF và PNG ra màn hình; vui lòng dùng --out kèm tên tệp.",
+  "doctor.cowork_hidden": "Trong đó có các yêu cầu ẩn (nén ngữ cảnh, giới hạn đầu ra) {hidden} ({records} mục từ modelUsage).",
+  "doctor.compactions": "Nén ngữ cảnh trong Claude Code: {n} trong {sessions} phiên ({pre} token ngữ cảnh trước đó). Các yêu cầu này không có trong nhật ký và không được tính; ước tính sơ bộ {usd}.",
+  "compaction.estimated_note": "≈ = ước tính: {tokens} token trong {records} lần nén của Claude Code. Yêu cầu của chúng không có trong nhật ký; giả định đọc bộ nhớ đệm = kích thước cuộc trò chuyện trước đó và {output} token đầu ra (khoảng ±30 %). Tắt bằng cài đặt estimate_compactions = false.",
+  "report.foot.compaction_estimated": "≈ = ước tính: {tokens} token ({share}) là {records} lần nén của Claude Code mà yêu cầu không có trong nhật ký (đọc bộ nhớ đệm = cuộc trò chuyện trước đó, giả định {output} token đầu ra, khoảng ±30 %).",
+  "doctor.compactions.counted": "Các lần nén của Claude Code: {n} trong {sessions} phiên ({pre} token cuộc trò chuyện trước đó). Yêu cầu không có trong nhật ký; được tính theo ước tính ({usd}, đánh dấu ≈)."
 }

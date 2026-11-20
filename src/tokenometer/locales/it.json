@@ -450,7 +450,7 @@
   "export.note.hours_value": "in ore decimali (1.5 = 1 h 30 min)",
   "export.note.no_price": "Senza prezzo",
   "export.note.estimated": "Valori stimati",
-  "export.col.estimated_tokens": "di cui stimati (token, chat)",
+  "export.col.estimated_tokens": "di cui stimati (token)",
   "export.note.hidden": "Nascosti",
   "export.anonymous_value": "(anonimo)",
   "export.yes": "sì",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "Non anonimo: l'immagine mostra i nomi dei tuoi progetti e lo pseudonimo. L'immagine viene creata solo nel tuo browser; non viene caricato nulla.",
   "report.share.made_with": "creato con {name}",
   "report.share.note": "Costi stimati (valore API, non una fattura)",
-  "report.share.estimated": "≈ {share} dei token stimati (chat)",
+  "report.share.estimated": "≈ {share} dei token stimati",
   "report.share.title": "Il mio utilizzo di Claude",
   "report.share.tokens": "token (input, output, cache)",
   "report.share.cost": "valore API (stimato)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "Ripristino in {path} non riuscito ({error}). Tokenometer è ancora in esecuzione (server, area di notifica)? Chiudilo e riprova.",
   "config.ignored": "Nota: le impostazioni non valide in {path} vengono ignorate e vale il valore predefinito: {keys}. Visualizzale con `tokenometer config get`, correggile con `tokenometer config set`.",
   "cli.error.file": "Impossibile scrivere o leggere il file ({error}): {path}. È una cartella, mancano i permessi o il file è aperto?",
-  "tray.export_failed": "Esportazione Excel non riuscita: {path}. Un file con lo stesso nome è ancora aperto in Excel?"
+  "tray.export_failed": "Esportazione Excel non riuscita: {path}. Un file con lo stesso nome è ancora aperto in Excel?",
+  "cli.export.no_stdout": "I file PDF e PNG non possono essere stampati a schermo; indica --out con un nome di file.",
+  "doctor.cowork_hidden": "Di cui richieste nascoste (compattazione, limite di output) {hidden} ({records} voci da modelUsage).",
+  "doctor.compactions": "Compattazioni in Claude Code: {n} in {sessions} sessioni ({pre} token di contesto precedente). Le loro richieste non sono nel log e non vengono contate; stima approssimativa {usd}.",
+  "compaction.estimated_note": "≈ = stimato: {tokens} token in {records} compattazioni di Claude Code. La loro richiesta non è nel registro; si assume lettura cache = dimensione della conversazione precedente e {output} token di output (circa ±30 %). Si disattiva con l’impostazione estimate_compactions = false.",
+  "report.foot.compaction_estimated": "≈ = stimato: {tokens} token ({share}) sono {records} compattazioni di Claude Code la cui richiesta non è nel registro (lettura cache = conversazione precedente, {output} token di output ipotizzati, circa ±30 %).",
+  "doctor.compactions.counted": "Compattazioni di Claude Code: {n} in {sessions} sessioni ({pre} token di conversazione precedente). Le richieste non sono nel registro; sono contate come stima ({usd}, segnate con ≈)."
 }

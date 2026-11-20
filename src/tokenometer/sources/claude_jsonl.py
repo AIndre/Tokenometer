@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 
 from tokenometer.sources.numbers import bounded_int, count, finite
-from tokenometer.models import ActivityEvent, CostState, ProjectInfo, SessionInfo, UsageRecord
+from tokenometer.models import ActivityEvent, Compaction, CostState, ProjectInfo, SessionInfo, UsageRecord
 from tokenometer.sources.projects import display_name, project_key, project_path
 
 # Only lines of these types are parsed at all (fast byte filter before json.loads).
@@ -52,12 +52,17 @@ class ParseState:
     source_path: str
     is_sidechain_file: bool = False
     effort_by_request: dict[str, str] = field(default_factory=dict)
+    # uid -> requestRef of answers whose effort is still unknown; read_jsonl looks them up in api-request
+    # lines that an earlier incremental read already consumed (the request precedes its answer)
+    pending_refs: dict[str, str] = field(default_factory=dict)
     usage: dict[str, UsageRecord] = field(default_factory=dict)
     events: list[ActivityEvent] = field(default_factory=list)
     sessions: dict[str, SessionInfo] = field(default_factory=dict)
     projects: dict[str, ProjectInfo] = field(default_factory=dict)
     titles: dict[str, str] = field(default_factory=dict)
     cost_states: dict[str, CostState] = field(default_factory=dict)
+    compactions: dict[str, Compaction] = field(default_factory=dict)  # uuid -> compaction
+    last_model: str | None = None  # model of the last main-chain answer read in this file (for compactions)
     store_titles: bool = False
     lines: int = 0
     broken: int = 0
@@ -126,6 +131,21 @@ def parse_line(raw: bytes, st: ParseState) -> None:
     elif kind == "system" and not is_copy:
         turn_end = obj.get("subtype") in _TURN_END_SYSTEM
         st.events.append(ActivityEvent(skey, ts, "turn_end" if turn_end else "working"))
+        if obj.get("subtype") == "compact_boundary":
+            _compaction(obj, st, skey, ts)
+
+
+def _compaction(obj: dict, st: ParseState, skey: str, ts: str) -> None:
+    """Numbers of a compact_boundary line; `content` (the summary notice) is never touched (R-DS-1)."""
+    uid, meta = obj.get("uuid"), obj.get("compactMetadata")
+    if not isinstance(uid, str) or not isinstance(meta, dict):
+        return
+    trigger = meta.get("trigger") if isinstance(meta.get("trigger"), str) else None
+    st.compactions[uid] = Compaction(
+        session_key=skey, uuid=uid, ts=ts, trigger=trigger[:20] if trigger else None, model=st.last_model,
+        pre_tokens=_int(meta.get("preTokens")), post_tokens=_int(meta.get("postTokens")),
+        duration_ms=_int(meta.get("durationMs")), source_path=st.source_path,
+    )
 
 
 def _api_request(obj: dict, st: ParseState) -> None:
@@ -191,6 +211,11 @@ def _assistant(obj, message, st: ParseState, skey, ts, category, pkey, is_copy) 
     if model == "<synthetic>":
         st.dropped += 1
         return
+    if not (obj.get("isSidechain") or st.is_sidechain_file):
+        st.last_model = model
+        for comp in st.compactions.values():  # compaction before the first answer of this chunk
+            if comp.model is None:
+                comp.model = model
     mid = message.get("id")
     rid = obj.get("requestId")
     if isinstance(mid, str) and isinstance(rid, str):
@@ -218,8 +243,8 @@ def _assistant(obj, message, st: ParseState, skey, ts, category, pkey, is_copy) 
         st.multi_iterations += 1
 
     effort, effort_source = None, "unknown"
-    for candidate in (obj.get("effort"), obj.get("perTurnEffort"),
-                      st.effort_by_request.get(obj.get("requestRef")) if isinstance(obj.get("requestRef"), str) else None):
+    ref = obj.get("requestRef") if isinstance(obj.get("requestRef"), str) else None
+    for candidate in (obj.get("effort"), obj.get("perTurnEffort"), st.effort_by_request.get(ref) if ref else None):
         if isinstance(candidate, str) and candidate:
             effort, effort_source = candidate, "log"
             break
@@ -260,6 +285,8 @@ def _assistant(obj, message, st: ParseState, skey, ts, category, pkey, is_copy) 
         st.usage[uid] = record
     elif previous.ts > ts and previous.is_copy == is_copy:
         previous.ts = ts
+    if ref and st.usage[uid].effort is None:
+        st.pending_refs[uid] = ref
 
 
 def _better(new: UsageRecord, old: UsageRecord) -> bool:

@@ -450,7 +450,7 @@
   "export.note.hours_value": "in decimal hours (1.5 = 1 h 30 min)",
   "export.note.no_price": "Without price",
   "export.note.estimated": "Estimated values",
-  "export.col.estimated_tokens": "of which estimated (tokens, chat)",
+  "export.col.estimated_tokens": "of which estimated (tokens)",
   "export.note.hidden": "Hidden",
   "export.anonymous_value": "(anonymous)",
   "export.yes": "yes",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "Not anonymous: the picture shows your project names and the pseudonym. The picture is made in your browser only; nothing is uploaded.",
   "report.share.made_with": "made with {name}",
   "report.share.note": "Costs estimated (API value, not a bill)",
-  "report.share.estimated": "≈ {share} of tokens estimated (chat)",
+  "report.share.estimated": "≈ {share} of tokens estimated",
   "report.share.title": "My Claude usage",
   "report.share.tokens": "tokens (input, output, cache)",
   "report.share.cost": "API value (estimated)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "Restoring to {path} failed ({error}). Is Tokenometer still running (server, tray)? Stop it and try again.",
   "config.ignored": "Note: invalid settings in {path} are ignored, the default applies: {keys}. Inspect with `tokenometer config get`, fix with `tokenometer config set`.",
   "cli.error.file": "Could not write or read the file ({error}): {path}. Is it a folder, is permission missing, or is the file open right now?",
-  "tray.export_failed": "Excel export failed: {path}. Is a file of the same name still open in Excel?"
+  "tray.export_failed": "Excel export failed: {path}. Is a file of the same name still open in Excel?",
+  "cli.export.no_stdout": "PDF and PNG files cannot be printed to the screen; please give --out with a file name.",
+  "doctor.cowork_hidden": "Of this, hidden requests (compaction, output limit) {hidden} ({records} rows from modelUsage).",
+  "doctor.compactions": "Claude Code compactions: {n} in {sessions} sessions ({pre} tokens of context before them). Their requests are not in the log and are not counted; rough estimate {usd}.",
+  "compaction.estimated_note": "≈ = estimated: {tokens} tokens in {records} Claude Code compactions. Their request is not in the log; assumed are a cache read of the context before them and {output} output tokens (about ±30 %). Switch off with the setting estimate_compactions = false.",
+  "report.foot.compaction_estimated": "≈ = estimated: {tokens} tokens ({share}) are {records} Claude Code compactions whose request is not in the log (cache read = context before them, {output} output tokens assumed, about ±30 %).",
+  "doctor.compactions.counted": "Claude Code compactions: {n} in {sessions} sessions ({pre} tokens of context before them). Their requests are not in the log; they are counted as an estimate ({usd}, marked ≈)."
 }

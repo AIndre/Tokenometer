@@ -306,6 +306,20 @@ class ExportTest(unittest.TestCase):
             self.assertEqual(code, 2, args)
             self.assertTrue(err.strip())
 
+    def test_pdf_and_png_refuse_stdout(self):
+        # S11 gap: "--out -" wrote the file silently into the export folder. Refused before any browser is
+        # looked for, so this also holds on machines without Edge/Chrome.
+        paths.set_data_home(self.home)
+        export_dir = paths.export_dir()
+        self.assertTrue(str(export_dir).startswith(str(self.home)))
+        before = set(export_dir.iterdir()) if export_dir.exists() else set()
+        for fmt in ("pdf", "png"):
+            code, out, err = self.run_cli("export", "--format", fmt, "--out", "-", "--lang", "en")
+            self.assertEqual(code, 2, fmt)
+            self.assertIn("--out", err)
+            self.assertEqual(out, "")
+        self.assertEqual(set(export_dir.iterdir()) if export_dir.exists() else set(), before)
+
 
 if __name__ == "__main__":
     unittest.main()

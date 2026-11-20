@@ -10,8 +10,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterator, Protocol
 
-from tokenometer.models import (ActivityEvent, AuditResult, CostState, PlanSample, ProjectInfo, SessionInfo,
-                                UsageRecord)
+from tokenometer.models import (ActivityEvent, AuditResult, Compaction, CostState, PlanSample, ProjectInfo,
+                                SessionInfo, UsageRecord)
 
 
 @dataclass
@@ -32,6 +32,9 @@ class ReadResult:
     cost_states: list[CostState] = field(default_factory=list)
     plan_samples: list[PlanSample] = field(default_factory=list)
     audit_results: list[AuditResult] = field(default_factory=list)
+    compactions: list[Compaction] = field(default_factory=list)
+    # session_key -> title for sessions that are not in `sessions` (title line alone in a new chunk)
+    titles: dict[str, str] = field(default_factory=dict)
     new_offset: int = 0  # byte offset up to which the file was fully consumed
     lines: int = 0
     broken_lines: int = 0

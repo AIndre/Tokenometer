@@ -20,9 +20,10 @@ from typing import Any, Callable
 
 from tokenometer import __version__, paths, tray
 from tokenometer.analysis.aggregate import build_aggregate
+from tokenometer.analysis.costcheck import COMPACTION_OUTPUT_TOKENS
 from tokenometer.analysis.effort import EffortResolver, read_claude_settings
 from tokenometer.analysis.plan import plan_usage_summary
-from tokenometer.analysis.query import Analyzer, Filters, TimingSettings
+from tokenometer.analysis.query import Analyzer, Filters, TimingSettings, estimated_parts
 from tokenometer.analysis.subscription import month_metrics
 from tokenometer.analysis.timing import parse_ts
 from tokenometer.analysis.tz import LocalTimezone, resolve_timezone
@@ -246,11 +247,15 @@ def _footer_notes(app: App, total: dict[str, Any], timing: dict[str, Any] | None
     t = app.tr.t
     pt = app.prices()
     notes = [t("cost.estimated_note", source=t(f"prices.source.{pt.source}"), as_of=pt.as_of or "-")]
-    if total.get("estimated_records"):
-        notes.append(t("chat.estimated_note", tokens=app.tr.number(total["estimated_tokens"]),
-                       records=app.tr.number(total["estimated_records"]),
+    chat_records, comp_records, comp_tokens = estimated_parts(total)
+    if chat_records:
+        notes.append(t("chat.estimated_note", tokens=app.tr.number(total["chat_estimated_tokens"]),
+                       records=app.tr.number(chat_records),
                        factor=app.tr.number(app.chat_factor(), 1),
                        minutes=app.tr.number(float(app.config.get("chat_idle_threshold_minutes")))))
+    if comp_records:
+        notes.append(t("compaction.estimated_note", tokens=app.tr.number(comp_tokens), records=app.tr.number(comp_records),
+                       output=app.tr.number(COMPACTION_OUTPUT_TOKENS)))
     if hidden_records:
         notes.append(t("hidden.note", n=app.tr.number(hidden_records)))
     if total.get("no_price_records"):
@@ -331,7 +336,8 @@ def _run_ingest(app: App, quiet: bool):
     sources = build_sources(app.config)
     progress = None if (quiet or app.json) else (
         lambda source, files: app.err(app.tr.t("ingest.progress", source=source, files=app.tr.number(files))))
-    stats = ingest(app.store(), sources, progress=progress)
+    stats = ingest(app.store(), sources, progress=progress,
+                   estimate_compactions=bool(app.config.get("estimate_compactions")))
     if quiet and not app.json and stats.files_read:
         app.err(app.tr.t("ingest.auto", files=app.tr.number(stats.files_read), changes=app.tr.number(stats.usage_changes),
                          seconds=app.tr.number(stats.seconds, 1)))
@@ -717,11 +723,15 @@ def cmd_doctor(app: App) -> int:
             return t("doctor.database", path=v["path"], schema=v["schema"], usage=n(v["usage"]),
                      sessions=n(v["sessions"]), files=n(v["source_files"]), cost_state=n(v["cost_state"]))
         if name == "cowork_audit":
-            return t("doctor.cowork_audit", sessions=n(v["matched_sessions"]), turns=n(v["turns"]),
+            text = t("doctor.cowork_audit", sessions=n(v["matched_sessions"]), turns=n(v["turns"]),
                      audit=app.money(v["audit_usd"]), ours=app.money(v["ours_usd"]),
                      diff=n(v["difference_pct"], 1) if v["difference_pct"] is not None else "-",
                      background=app.money(v["ours_background_usd"]), records=n(v["background_records"]),
                      hours=n(v["duration_hours"], 1))
+            if v.get("hidden_records"):  # A6.3: compaction / output-limit requests missing from the transcript
+                text += " " + t("doctor.cowork_hidden", hidden=app.money(v["ours_hidden_usd"]),
+                                records=n(v["hidden_records"]))
+            return text
         if name == "backup":
             if v["state"] in ("ok", "late"):
                 return t(f"doctor.backup.{v['state']}", newest=app.local(v["newest"]), hours=n(v["age_hours"], 1),
@@ -734,6 +744,9 @@ def cmd_doctor(app: App) -> int:
                      conversations=n(v["conversations"]), missing=n(v["missing"]), factor=n(v["chars_per_token"], 1))
         if name == "cowork_remote":
             return t("doctor.cowork_remote", sessions=n(v["sessions"]), newest=app.local(v["newest"]) if v["newest"] else "-")
+        if name == "compactions":
+            return t("doctor.compactions.counted" if v.get("counted") else "doctor.compactions", n=n(v["compactions"]),
+                     sessions=n(v["sessions"]), pre=n(v["pre_tokens"]), usd=app.money(v["estimated_usd"]))
         if name == "subagent_output":
             return t("doctor.subagent_output", n=n(v["tiny_output_records"]), total=n(v["subagent_records"]),
                      share=n(100 * v["share"], 1))
@@ -929,6 +942,8 @@ def cmd_export(app: App) -> int:
     for option, value in (("--month", a.month), ("--theme", a.theme)):
         if value and a.format != "png":
             raise UsageError(t("cli.export.png_only", option=option))
+    if a.out == "-" and a.format in ("pdf", "png"):  # used to write silently into the export folder instead
+        raise UsageError(t("cli.export.no_stdout"))
     if a.format == "pdf":
         return _export_pdf(app)
     if a.format == "png":
@@ -958,7 +973,7 @@ def _export_pdf(app: App) -> int:
     if browser is None:
         raise UsageError(t("cli.export.no_browser"))
     agg = _report_aggregate(app)
-    out = Path(app.args.out).expanduser() if app.args.out and app.args.out != "-" else paths.export_dir() / export_name("pdf")
+    out = Path(app.args.out).expanduser() if app.args.out else paths.export_dir() / export_name("pdf")
     tmp_root = paths.ensure_data_home() / "tmp"  # not the system temp: it may be on a drive meant for programs
     tmp_root.mkdir(exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="pdf-", dir=tmp_root))
@@ -994,7 +1009,7 @@ def _export_png(app: App) -> int:
     if month:
         view["month"] = month
     default = f"tokenometer_review_{month}.png" if month else export_name("png")
-    out = Path(a.out).expanduser() if a.out and a.out != "-" else paths.export_dir() / default
+    out = Path(a.out).expanduser() if a.out else paths.export_dir() / default
     tmp_root = paths.ensure_data_home() / "tmp"
     tmp_root.mkdir(exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="png-", dir=tmp_root))

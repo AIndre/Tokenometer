@@ -450,7 +450,7 @@
   "export.note.hours_value": "दशमलव घंटों में (1.5 = 1 घंटा 30 मिनट)",
   "export.note.no_price": "बिना मूल्य",
   "export.note.estimated": "अनुमानित मान",
-  "export.col.estimated_tokens": "जिनमें अनुमानित (टोकन, चैट)",
+  "export.col.estimated_tokens": "जिनमें अनुमानित (टोकन)",
   "export.note.hidden": "छिपे हुए",
   "export.anonymous_value": "(गुमनाम)",
   "export.yes": "हाँ",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "गुमनाम नहीं: चित्र में आपके प्रोजेक्ट नाम और उपनाम दिखते हैं। चित्र केवल आपके ब्राउज़र में बनता है; कुछ भी अपलोड नहीं होता।",
   "report.share.made_with": "{name} से बनाया गया",
   "report.share.note": "लागत अनुमानित (API मूल्य, बिल नहीं)",
-  "report.share.estimated": "≈ {share} टोकन अनुमानित (चैट)",
+  "report.share.estimated": "≈ {share} टोकन अनुमानित",
   "report.share.title": "मेरा Claude उपयोग",
   "report.share.tokens": "टोकन (इनपुट, आउटपुट, कैश)",
   "report.share.cost": "API मूल्य (अनुमानित)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "{path} पर पुनर्स्थापना विफल रही ({error})। क्या Tokenometer अभी भी चल रहा है (सर्वर, ट्रे)? उसे बंद करके फिर कोशिश करें।",
   "config.ignored": "नोट: {path} की अमान्य सेटिंग्स अनदेखी की जा रही हैं, डिफ़ॉल्ट मान लागू है: {keys}। `tokenometer config get` से देखें, `tokenometer config set` से ठीक करें।",
   "cli.error.file": "फ़ाइल लिखी या पढ़ी नहीं जा सकी ({error}): {path}। क्या यह फ़ोल्डर है, अनुमति नहीं है, या फ़ाइल अभी खुली है?",
-  "tray.export_failed": "Excel एक्सपोर्ट विफल: {path}। क्या उसी नाम की फ़ाइल अभी भी Excel में खुली है?"
+  "tray.export_failed": "Excel एक्सपोर्ट विफल: {path}। क्या उसी नाम की फ़ाइल अभी भी Excel में खुली है?",
+  "cli.export.no_stdout": "PDF और PNG फ़ाइलें स्क्रीन पर छापी नहीं जा सकतीं; कृपया फ़ाइल नाम के साथ --out दें।",
+  "doctor.cowork_hidden": "इनमें छिपे अनुरोध (संक्षेपण, आउटपुट सीमा) {hidden} (modelUsage से {records} प्रविष्टियाँ)।",
+  "doctor.compactions": "Claude Code में संक्षेपण: {sessions} सत्रों में {n} (उससे पहले {pre} टोकन का संदर्भ)। इनके अनुरोध लॉग में नहीं हैं और गिने नहीं जाते; मोटा अनुमान {usd}।",
+  "compaction.estimated_note": "≈ = अनुमानित: Claude Code के {records} संपीड़नों में {tokens} टोकन। इनका अनुरोध लॉग में नहीं है; मान लिया गया है: कैश पढ़ना = उससे पहले की बातचीत का आकार और {output} आउटपुट टोकन (लगभग ±30 %)। सेटिंग estimate_compactions = false से बंद करें।",
+  "report.foot.compaction_estimated": "≈ = अनुमानित: {tokens} टोकन ({share}) Claude Code के {records} संपीड़न हैं, जिनका अनुरोध लॉग में नहीं है (कैश पढ़ना = पहले की बातचीत का आकार, {output} आउटपुट टोकन माने गए, लगभग ±30 %)।",
+  "doctor.compactions.counted": "Claude Code संपीड़न: {sessions} सत्रों में {n} ({pre} टोकन पहले की बातचीत)। इनके अनुरोध लॉग में नहीं हैं; इन्हें अनुमान के रूप में गिना गया है ({usd}, ≈ से चिह्नित)।"
 }

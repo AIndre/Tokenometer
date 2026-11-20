@@ -859,9 +859,15 @@
       t('report.foot.estimated', { source: t('prices.source.' + p.source), as_of: p.as_of || '-' }),
       t('report.foot.subscription'),
     ];
-    if (tot.s[TM.I.est]) {
-      lines.push(t('report.foot.chat_estimated', { tokens: num(tot.s[TM.I.esttok]), share: pct(tot.s[TM.I.esttok], TM.tokens(tot)),
+    // estimated: the chat export (category chat) and, outside chat, Claude Code compactions (Frage 30)
+    const chat = R.byCategory[2], chatTok = chat.s[TM.I.esttok], compTok = tot.s[TM.I.esttok] - chatTok;
+    if (chat.s[TM.I.est]) {
+      lines.push(t('report.foot.chat_estimated', { tokens: num(chatTok), share: pct(chatTok, TM.tokens(tot)),
         factor: num(META.chat_chars_per_token, 1), minutes: num(META.chat_idle_minutes) }));
+    }
+    if (tot.s[TM.I.est] - chat.s[TM.I.est] > 0) {
+      lines.push(t('report.foot.compaction_estimated', { tokens: num(compTok), share: pct(compTok, TM.tokens(tot)),
+        records: num(tot.s[TM.I.est] - chat.s[TM.I.est]), output: num(META.compaction_output_tokens || 5000) }));
     }
     if (tot.s[10]) lines.push(t('report.foot.no_price', { n: num(tot.s[10]), share: pct(tot.s[10], tot.s[0]) }));
     lines.push(t('report.foot.time', { user: num(META.timing.idle_user_minutes), work: num(META.timing.idle_work_minutes), tz: META.timezone }));
@@ -1012,6 +1018,7 @@
       SH.kind = keep[0]; SH.month = keep[1];
       if (!out.share_fits) out.ok = false;
     } catch (err) { errors.push('share: ' + err); }
+    out.footer = Array.from($('foot').querySelectorAll('p')).map((p) => p.textContent);  // notes as shown
     out.errors = errors.slice();
     if (out.errors.length || out.horizontal_scroll) out.ok = false;
     $('selftest').textContent = JSON.stringify(out);

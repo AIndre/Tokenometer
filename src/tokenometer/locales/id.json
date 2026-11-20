@@ -450,7 +450,7 @@
   "export.note.hours_value": "dalam jam desimal (1.5 = 1 jam 30 menit)",
   "export.note.no_price": "Tanpa harga",
   "export.note.estimated": "Nilai perkiraan",
-  "export.col.estimated_tokens": "di antaranya diperkirakan (token, chat)",
+  "export.col.estimated_tokens": "di antaranya diperkirakan (token)",
   "export.note.hidden": "Tersembunyi",
   "export.anonymous_value": "(anonim)",
   "export.yes": "ya",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "Tidak anonim: gambar menampilkan nama proyek Anda dan nama samaran. Gambar dibuat hanya di browser Anda; tidak ada yang diunggah.",
   "report.share.made_with": "dibuat dengan {name}",
   "report.share.note": "Biaya diperkirakan (nilai API, bukan tagihan)",
-  "report.share.estimated": "≈ {share} token diperkirakan (chat)",
+  "report.share.estimated": "≈ {share} token diperkirakan",
   "report.share.title": "Penggunaan Claude saya",
   "report.share.tokens": "token (input, output, cache)",
   "report.share.cost": "nilai API (perkiraan)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "Pemulihan ke {path} gagal ({error}). Apakah Tokenometer masih berjalan (server, tray)? Hentikan lalu coba lagi.",
   "config.ignored": "Catatan: pengaturan tidak valid di {path} diabaikan, nilai bawaan berlaku: {keys}. Lihat dengan `tokenometer config get`, perbaiki dengan `tokenometer config set`.",
   "cli.error.file": "File tidak dapat ditulis atau dibaca ({error}): {path}. Apakah itu folder, izin kurang, atau file sedang dibuka?",
-  "tray.export_failed": "Ekspor Excel gagal: {path}. Apakah file dengan nama yang sama masih terbuka di Excel?"
+  "tray.export_failed": "Ekspor Excel gagal: {path}. Apakah file dengan nama yang sama masih terbuka di Excel?",
+  "cli.export.no_stdout": "Berkas PDF dan PNG tidak dapat dicetak ke layar; mohon berikan --out dengan nama berkas.",
+  "doctor.cowork_hidden": "Termasuk permintaan tersembunyi (pemadatan, batas keluaran) {hidden} ({records} entri dari modelUsage).",
+  "doctor.compactions": "Pemadatan di Claude Code: {n} dalam {sessions} sesi ({pre} token konteks sebelumnya). Permintaannya tidak ada di log dan tidak dihitung; perkiraan kasar {usd}.",
+  "compaction.estimated_note": "≈ = perkiraan: {tokens} token dalam {records} pemadatan Claude Code. Permintaannya tidak ada di log; diasumsikan baca cache = ukuran percakapan sebelumnya dan {output} token keluaran (sekitar ±30 %). Matikan dengan pengaturan estimate_compactions = false.",
+  "report.foot.compaction_estimated": "≈ = perkiraan: {tokens} token ({share}) adalah {records} pemadatan Claude Code yang permintaannya tidak ada di log (baca cache = percakapan sebelumnya, diasumsikan {output} token keluaran, sekitar ±30 %).",
+  "doctor.compactions.counted": "Pemadatan Claude Code: {n} dalam {sessions} sesi ({pre} token percakapan sebelumnya). Permintaannya tidak ada di log; dihitung sebagai perkiraan ({usd}, ditandai ≈)."
 }

@@ -450,7 +450,7 @@
   "export.note.hours_value": "in Stunden mit Nachkommastellen (1,5 = 1 h 30 min)",
   "export.note.no_price": "Ohne Preis",
   "export.note.estimated": "Geschätzte Werte",
-  "export.col.estimated_tokens": "davon geschätzt (Token, Chat)",
+  "export.col.estimated_tokens": "davon geschätzt (Token)",
   "export.note.hidden": "Ausgeblendet",
   "export.anonymous_value": "(anonym)",
   "export.yes": "ja",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "Nicht anonym: Das Bild zeigt deine Projektnamen und das Pseudonym. Das Bild entsteht nur in deinem Browser, nichts wird hochgeladen.",
   "report.share.made_with": "gemacht mit {name}",
   "report.share.note": "Kosten geschätzt (API-Gegenwert, keine Rechnung)",
-  "report.share.estimated": "≈ {share} der Token geschätzt (Chat)",
+  "report.share.estimated": "≈ {share} der Token geschätzt",
   "report.share.title": "Mein Claude-Verbrauch",
   "report.share.tokens": "Token (Eingabe, Ausgabe, Cache)",
   "report.share.cost": "API-Gegenwert (geschätzt)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "Wiederherstellen nach {path} fehlgeschlagen ({error}). Läuft noch ein Tokenometer (Server, Tray)? Beenden und erneut versuchen.",
   "config.ignored": "Hinweis: Ungültige Einstellungen in {path} werden ignoriert, es gilt der Standardwert: {keys}. Ansehen mit `tokenometer config get`, korrigieren mit `tokenometer config set`.",
   "cli.error.file": "Datei konnte nicht geschrieben oder gelesen werden ({error}): {path}. Ist es ein Ordner, fehlt die Berechtigung oder ist die Datei gerade geöffnet?",
-  "tray.export_failed": "Excel-Export fehlgeschlagen: {path}. Ist eine Datei gleichen Namens noch in Excel geöffnet?"
+  "tray.export_failed": "Excel-Export fehlgeschlagen: {path}. Ist eine Datei gleichen Namens noch in Excel geöffnet?",
+  "cli.export.no_stdout": "PDF- und PNG-Dateien lassen sich nicht auf dem Bildschirm ausgeben; bitte --out mit einem Dateinamen angeben.",
+  "doctor.cowork_hidden": "Darin verdeckte Anfragen (Komprimierung, Ausgabegrenze) {hidden} ({records} Einträge aus modelUsage).",
+  "doctor.compactions": "Komprimierungen in Claude Code: {n} in {sessions} Sitzungen ({pre} Token Gesprächsgröße davor). Ihre Anfragen stehen nicht im Protokoll und sind nicht gezählt; grob geschätzt {usd}.",
+  "compaction.estimated_note": "≈ = geschätzt: {tokens} Token in {records} Komprimierungen in Claude Code. Ihre Anfrage steht nicht im Protokoll; angenommen sind Cache lesen = Gesprächsgröße davor und {output} Token Output (etwa ±30 %). Abschalten mit der Einstellung estimate_compactions = false.",
+  "report.foot.compaction_estimated": "≈ = geschätzt: {tokens} Token ({share}) sind {records} Komprimierungen in Claude Code, deren Anfrage nicht im Protokoll steht (Cache lesen = Gesprächsgröße davor, {output} Token Output angenommen, etwa ±30 %).",
+  "doctor.compactions.counted": "Komprimierungen in Claude Code: {n} in {sessions} Sitzungen ({pre} Token Gesprächsgröße davor). Ihre Anfragen stehen nicht im Protokoll; sie sind geschätzt mitgezählt ({usd}, mit ≈ gekennzeichnet)."
 }

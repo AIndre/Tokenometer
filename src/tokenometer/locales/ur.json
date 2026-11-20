@@ -450,7 +450,7 @@
   "export.note.hours_value": "اعشاری گھنٹوں میں (1.5 = 1 گھنٹہ 30 منٹ)",
   "export.note.no_price": "بغیر قیمت",
   "export.note.estimated": "تخمینی قدریں",
-  "export.col.estimated_tokens": "جن میں تخمینی (ٹوکن، چیٹ)",
+  "export.col.estimated_tokens": "جن میں تخمینی (ٹوکن)",
   "export.note.hidden": "چھپے ہوئے",
   "export.anonymous_value": "(گمنام)",
   "export.yes": "ہاں",
@@ -492,7 +492,7 @@
   "report.share.privacy_named": "گمنام نہیں: تصویر میں آپ کے پروجیکٹ کے نام اور تخلص دکھائی دیتے ہیں۔ تصویر صرف آپ کے براؤزر میں بنتی ہے؛ کچھ اپ لوڈ نہیں ہوتا۔",
   "report.share.made_with": "{name} سے بنایا گیا",
   "report.share.note": "لاگت تخمینی (API قدر، بل نہیں)",
-  "report.share.estimated": "≈ {share} ٹوکن تخمینی (چیٹ)",
+  "report.share.estimated": "≈ {share} ٹوکن تخمینی",
   "report.share.title": "میرا Claude استعمال",
   "report.share.tokens": "ٹوکن (ان پٹ، آؤٹ پٹ، کیش)",
   "report.share.cost": "API قدر (تخمینی)",
@@ -614,5 +614,11 @@
   "backup.error.restore": "{path} پر بحالی ناکام رہی ({error})۔ کیا Tokenometer ابھی چل رہا ہے (سرور، ٹرے)؟ اسے بند کر کے دوبارہ کوشش کریں۔",
   "config.ignored": "نوٹ: {path} کی غلط ترتیبات نظر انداز کی جا رہی ہیں، طے شدہ قدر لاگو ہے: {keys}۔ `tokenometer config get` سے دیکھیں، `tokenometer config set` سے درست کریں۔",
   "cli.error.file": "فائل لکھی یا پڑھی نہیں جا سکی ({error}): {path}۔ کیا یہ فولڈر ہے، اجازت نہیں ہے، یا فائل ابھی کھلی ہے؟",
-  "tray.export_failed": "Excel ایکسپورٹ ناکام: {path}۔ کیا اسی نام کی فائل ابھی بھی Excel میں کھلی ہے؟"
+  "tray.export_failed": "Excel ایکسپورٹ ناکام: {path}۔ کیا اسی نام کی فائل ابھی بھی Excel میں کھلی ہے؟",
+  "cli.export.no_stdout": "PDF اور PNG فائلیں اسکرین پر چھاپی نہیں جا سکتیں؛ براہِ کرم فائل کے نام کے ساتھ --out دیں۔",
+  "doctor.cowork_hidden": "اس میں پوشیدہ درخواستیں (کمپیکشن، آؤٹ پٹ حد) {hidden} (modelUsage سے {records} اندراجات)۔",
+  "doctor.compactions": "Claude Code میں کمپیکشن: {sessions} سیشنز میں {n} (اس سے پہلے {pre} ٹوکن کا سیاق)۔ ان کی درخواستیں لاگ میں نہیں ہیں اور شمار نہیں ہوتیں؛ موٹا اندازہ {usd}۔",
+  "compaction.estimated_note": "≈ = تخمینی: Claude Code کی {records} کمپریشنز میں {tokens} ٹوکن۔ ان کی درخواست لاگ میں نہیں ہے؛ فرض کیا گیا ہے: کیش پڑھنا = پہلے کی گفتگو کا سائز اور {output} آؤٹ پٹ ٹوکن (تقریباً ±30 %)۔ ترتیب estimate_compactions = false سے بند کریں۔",
+  "report.foot.compaction_estimated": "≈ = تخمینی: {tokens} ٹوکن ({share}) Claude Code کی {records} کمپریشنز ہیں جن کی درخواست لاگ میں نہیں (کیش پڑھنا = پہلے کی گفتگو کا سائز، {output} آؤٹ پٹ ٹوکن فرض کیے گئے، تقریباً ±30 %)۔",
+  "doctor.compactions.counted": "Claude Code کمپریشنز: {sessions} سیشنز میں {n} (پہلے کی گفتگو {pre} ٹوکن)۔ ان کی درخواستیں لاگ میں نہیں؛ تخمینے کے طور پر شمار کی گئی ہیں ({usd}، ≈ سے نشان زد)۔"
 }
