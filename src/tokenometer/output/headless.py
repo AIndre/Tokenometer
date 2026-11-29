@@ -75,9 +75,45 @@ def _target(report: Path | str, workdir: Path, width: int, height: int, hash_val
     return frame.as_uri(), MIN_WINDOW, ["--allow-file-access-from-files"]
 
 
+# POSIX: Chromium binds a unix socket inside its temp folder (<temp>/org.chromium.Chromium.XXXXXX/SingletonSocket,
+# on macOS .com.google.Chrome.XXXXXX). A socket path holds 103 bytes on macOS and 107 on Linux; that leaves this
+# much for the temp folder itself.
+MAX_SCRATCH_PATH = 50
+
+
+def short_scratch(bases: list[str]) -> Path | None:
+    """A fresh private folder with a short path in the first of `bases` that allows one, else None."""
+    for base in bases:
+        try:
+            candidate = Path(tempfile.mkdtemp(prefix="tkm-", dir=base))
+        except OSError:
+            continue  # no such folder, or not writable
+        if len(os.fsencode(candidate)) <= MAX_SCRATCH_PATH:
+            return candidate
+        shutil.rmtree(candidate, ignore_errors=True)
+    return None
+
+
+def _scratch_dir(profile: Path) -> Path | None:
+    """Folder for the browser's own temp files during one run; None keeps the temp folder of the environment.
+
+    Windows: inside the profile, so they vanish with it instead of piling up in the system temp (which is on C:;
+    measured 20.11.2026: empty Importer_* folders, one per run).
+    POSIX: a short folder of its own. Found 29.11.2026 (Linux container, Chromium 156): with the temp folder
+    inside the profile every start ended with "Socket path too long" - no PDF, no PNG, no self-test - because
+    <data home>/tmp/pdf-…/profile-…/temp/org.chromium.Chromium.XXXXXX/SingletonSocket exceeds the socket limit.
+    The system temp is tried first; where its own path is long (macOS: /var/folders/…/T) /tmp is used."""
+    if os.name == "nt":
+        scratch = profile / "temp"
+        scratch.mkdir()
+        return scratch
+    return short_scratch([tempfile.gettempdir(), "/tmp"])
+
+
 def _run(browser: Path, url: str, extra: list[str], workdir: Path, width: int, height: int,
          timeout: int) -> subprocess.CompletedProcess:
     profile = Path(tempfile.mkdtemp(prefix="profile-", dir=workdir))
+    scratch: Path | None = None
     try:
         # no component updates / background downloads: measured 20.11.2026, every fresh profile fetched
         # updates over BITS and unpacked them into %TEMP% (msedgeedge_BITS_*, *_Unpacker_*) during the run
@@ -85,15 +121,17 @@ def _run(browser: Path, url: str, extra: list[str], workdir: Path, width: int, h
                 "--disable-extensions", "--disable-sync", "--hide-scrollbars", "--mute-audio",
                 "--disable-component-update", "--disable-background-networking", "--disable-default-apps",
                 f"--user-data-dir={profile}", f"--window-size={width},{height}", *extra, url]
-        # the browser's own temp files (e.g. empty Importer_* folders, one per run) go into the profile and
-        # vanish with it, instead of piling up in the system temp (which is on C: on Windows)
-        scratch = profile / "temp"
-        scratch.mkdir()
-        env = {**os.environ, "TEMP": str(scratch), "TMP": str(scratch), "TMPDIR": str(scratch)}
+        # the browser's own temp files go into a folder of this run and vanish with it (see _scratch_dir)
+        scratch = _scratch_dir(profile)
+        env = dict(os.environ)
+        if scratch is not None:
+            env.update(TEMP=str(scratch), TMP=str(scratch), TMPDIR=str(scratch))
         return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace",
                               timeout=timeout, env=env)
     finally:
-        remove_profile(profile, browser.name)
+        remove_profile(profile, browser.name)  # first: it stops a browser that is still running
+        if scratch is not None and profile not in scratch.parents:
+            shutil.rmtree(scratch, ignore_errors=True)
 
 
 def stray_pids(profile: Path, program: str | None = None) -> list[int]:

@@ -8,6 +8,7 @@ The tests use a stand-in process (Python) that holds a file in the profile open,
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,9 @@ from unittest import mock
 from tokenometer.output import headless, lockers
 
 PROGRAM = Path(sys.executable).name  # the stand-in plays the browser
+# POSIX finds leftover browsers with `ps`; a minimal container may lack it (then nothing is stopped: best effort)
+NO_PROCESS_LIST = os.name != "nt" and shutil.which("ps") is None
+SOCKET_NAME = "/org.chromium.Chromium.XXXXXX/SingletonSocket"  # what Chromium appends to its temp folder
 
 _HOLD = ("import sys, time\n"
          "f = open(sys.argv[1], 'w')\n"
@@ -66,6 +70,7 @@ class RemoveProfileTest(unittest.TestCase):
         if sys.platform == "win32":
             find.assert_not_called()  # the common case costs no PowerShell start
 
+    @unittest.skipIf(NO_PROCESS_LIST, "no ps on this system")
     def test_finds_only_processes_of_this_profile(self) -> None:
         mine, proc = self._holder("mine")
         other, other_proc = self._holder("other")
@@ -81,6 +86,7 @@ class RemoveProfileTest(unittest.TestCase):
         self.assertIsNone(proc.poll())
         self.assertEqual(lockers.image_name(proc.pid), PROGRAM)
 
+    @unittest.skipIf(NO_PROCESS_LIST, "no ps on this system")
     def test_stops_leftover_process_and_deletes_folder(self) -> None:
         profile, proc = self._holder("left")
         other, other_proc = self._holder("keep")
@@ -117,10 +123,42 @@ class RemoveProfileTest(unittest.TestCase):
                 headless._run(Path("msedge.exe"), "about:blank", [], self.work, 800, 600, 1)
         self.assertEqual(len(seen), 1)
         self.assertFalse(seen[0].exists())
-        # the browser's temp files land inside the profile and go with it (empty Importer_* folders, S16)
-        env = run.call_args.kwargs["env"]
-        self.assertEqual(Path(env["TEMP"]).parent, seen[0])
-        self.assertEqual(env["TMP"], env["TEMP"])
+        env = run.call_args_list[0].kwargs["env"]  # the first call is the browser (POSIX: `ps` follows)
+        scratch = Path(env["TEMP"])
+        self.assertEqual((env["TMP"], env["TMPDIR"]), (env["TEMP"], env["TEMP"]))
+        self.assertFalse(scratch.exists())
+        if os.name == "nt":
+            # the browser's temp files land inside the profile and go with it (empty Importer_* folders, S16)
+            self.assertEqual(scratch.parent, seen[0])
+        else:
+            # S18: inside the profile the browser's socket path was too long - no start at all on Linux/macOS
+            self.assertNotIn(seen[0], scratch.parents)
+            self.assertLessEqual(len(os.fsencode(scratch)) + len(SOCKET_NAME), 103)
+
+    def test_scratch_folder_is_short_or_none(self) -> None:
+        # S18: Chromium puts a unix socket into its temp folder (limit 103 bytes on macOS, 107 on Linux)
+        self.assertLessEqual(headless.MAX_SCRATCH_PATH + len(SOCKET_NAME), 103)
+        long_base = self.work / ("d" * 40)
+        long_base.mkdir()
+        with mock.patch.object(headless, "MAX_SCRATCH_PATH", len(os.fsencode(self.work)) + 20):
+            found = headless.short_scratch([str(self.work / "missing"), str(long_base), str(self.work)])
+            self.assertIsNotNone(found)
+            self.assertEqual(found.parent, self.work)
+            self.assertTrue(found.is_dir())
+            self.assertEqual(list(long_base.iterdir()), [], "the rejected folder was left behind")
+            self.assertIsNone(headless.short_scratch([str(long_base)]))
+            self.assertEqual(list(long_base.iterdir()), [])
+
+    @unittest.skipIf(os.name == "nt", "POSIX: socket path limit")
+    def test_posix_scratch_stays_short_below_a_deep_work_folder(self) -> None:
+        deep = self.work / ("data-home-" + "x" * 60) / "tmp" / "pdf-12345678"
+        deep.mkdir(parents=True)
+        profile = Path(tempfile.mkdtemp(prefix="profile-", dir=deep))
+        scratch = headless._scratch_dir(profile)
+        self.assertIsNotNone(scratch)
+        self.addCleanup(shutil.rmtree, scratch, True)
+        self.assertNotIn(profile, scratch.parents)
+        self.assertLessEqual(len(os.fsencode(scratch)) + len(SOCKET_NAME), 103)
 
 
 if __name__ == "__main__":
